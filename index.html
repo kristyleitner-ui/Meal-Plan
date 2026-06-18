@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2D5016">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meal Plan">
+<meta name="application-name" content="Meal Plan">
+<meta name="msapplication-TileColor" content="#2D5016">
+<meta name="msapplication-TileImage" content="/icon-144.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/icon-152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png">
+<title>Family Meal Plan — Week 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #2D5016; --sage: #4A7C59; --mint: #A8C5A0;
+    --cream: #F7F3ED; --warm: #EDE8DF; --clay: #C4956A;
+    --charcoal: #2C2C2C; --mid: #666; --light: #999; --white: #fff;
+    --shadow: 0 4px 24px rgba(45,80,22,0.10);
+    --shadow-lg: 0 12px 48px rgba(45,80,22,0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--charcoal); min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: var(--forest); padding: 28px 24px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 16px rgba(0,0,0,0.2); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--white); font-weight: 700; }
+  .header-sub { font-size: 12px; color: var(--mint); font-weight: 400; margin-top: 2px; }
+  .freezer-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: var(--white); padding: 7px 14px; border-radius: 20px; font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+  .freezer-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* TABS */
+  .day-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .day-tabs::-webkit-scrollbar { display: none; }
+  .day-tab { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: 1.5px solid rgba(255,255,255,0.25); color: rgba(255,255,255,0.65); background: transparent; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+  .day-tab.active { background: var(--white); color: var(--forest); border-color: var(--white); }
+  .day-tab:hover:not(.active) { color: var(--white); border-color: rgba(255,255,255,0.5); }
+
+  /* MAIN */
+  .main { padding: 20px 16px 100px; max-width: 680px; margin: 0 auto; }
+
+  /* MEAT BADGE */
+  .meat-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--forest); color: var(--white); padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-bottom: 16px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  /* MEAL CARD */
+  .meal-card { background: var(--white); border-radius: 16px; margin-bottom: 16px; box-shadow: var(--shadow); overflow: hidden; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .meal-card-header { padding: 16px 18px 14px; border-bottom: 1px solid #f0ede8; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .meal-type { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--clay); margin-bottom: 4px; }
+  .meal-title { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: var(--charcoal); line-height: 1.2; }
+  .iron-stars { font-size: 13px; color: var(--clay); flex-shrink: 0; margin-top: 2px; }
+  .meal-meta { display: flex; gap: 16px; padding: 10px 18px; background: var(--warm); }
+  .meta-item { font-size: 12px; color: var(--mid); }
+  .meta-item span { font-weight: 600; color: var(--charcoal); }
+  .baby-note { margin: 14px 18px 0; padding: 10px 14px; background: #EEF5EC; border-left: 3px solid var(--sage); border-radius: 0 8px 8px 0; font-size: 12px; color: var(--forest); line-height: 1.5; }
+  .baby-note strong { font-weight: 600; }
+
+  /* RECIPE */
+  .recipe-toggle { width: 100%; padding: 14px 18px; background: none; border: none; border-top: 1px solid #f0ede8; text-align: left; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--sage); display: flex; align-items: center; justify-content: space-between; transition: background 0.15s; }
+  .recipe-toggle:hover { background: #f8f6f2; }
+  .toggle-icon { transition: transform 0.25s; font-size: 16px; }
+  .toggle-icon.open { transform: rotate(180deg); }
+  .recipe-body { display: none; padding: 0 18px 18px; }
+  .recipe-body.open { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--light); margin: 16px 0 8px; }
+  .ingredients { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  .ingredients li { font-size: 13px; color: var(--charcoal); padding: 4px 0; border-bottom: 1px solid #f5f3ef; display: flex; align-items: center; gap: 6px; }
+  .ingredients li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--mint); flex-shrink: 0; }
+  .steps { list-style: none; counter-reset: steps; }
+  .step { counter-increment: steps; padding: 10px 0 10px 40px; position: relative; border-bottom: 1px solid #f5f3ef; font-size: 13px; line-height: 1.6; color: var(--charcoal); }
+  .step:last-child { border-bottom: none; }
+  .step::before { content: counter(steps); position: absolute; left: 0; top: 10px; width: 26px; height: 26px; background: var(--forest); color: var(--white); border-radius: 50%; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .step-tip { font-size: 11px; color: var(--sage); margin-top: 4px; font-style: italic; }
+  .timer-btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; background: var(--warm); border: 1.5px solid var(--mint); color: var(--forest); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .timer-btn:hover { background: var(--mint); }
+  .timer-btn.running { background: var(--clay); color: var(--white); border-color: var(--clay); }
+
+  /* FLOATING TIMER */
+  .floating-timer { position: fixed; bottom: 24px; right: 16px; z-index: 200; background: var(--forest); color: var(--white); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow-lg); min-width: 180px; display: none; }
+  .floating-timer.show { display: block; animation: popIn 0.25s ease; }
+  @keyframes popIn { from { opacity:0; transform:scale(0.85) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  .ft-label { font-size: 11px; color: var(--mint); font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .ft-time { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; letter-spacing: 2px; }
+  .ft-meal { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+  .ft-stop { margin-top: 10px; width: 100%; background: rgba(255,255,255,0.12); border: none; color: var(--white); padding: 6px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--white); border-radius: 20px 20px 0 0; padding: 24px 20px 36px; width: 100%; max-width: 680px; max-height: 80vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: var(--mid); margin-bottom: 20px; }
+  .modal-close { float: right; background: var(--warm); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; margin-top: -4px; }
+  .freezer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .freezer-group h3 { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--sage); margin-bottom: 8px; }
+  .freezer-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f0ede8; font-size: 13px; }
+  .freezer-count { font-weight: 700; color: var(--forest); background: #EEF5EC; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+
+  /* SNACKS */
+  .snack-grid { display: grid; gap: 12px; margin-top: 8px; }
+  .snack-card { background: var(--white); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .snack-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .snack-desc { font-size: 12px; color: var(--mid); line-height: 1.5; }
+  .snack-timing { font-size: 11px; color: var(--clay); font-weight: 600; margin-top: 6px; }
+
+  /* SHOPPING LIST */
+  .shop-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .shop-progress { font-size: 13px; color: var(--mid); }
+  .shop-progress strong { color: var(--forest); font-size: 15px; }
+  .store-toggle { display: flex; background: var(--warm); border-radius: 20px; padding: 3px; gap: 2px; }
+  .store-btn { padding: 6px 14px; border-radius: 17px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; background: transparent; color: var(--mid); transition: all 0.2s; }
+  .store-btn.active { background: var(--forest); color: var(--white); }
+  .shop-actions { display: flex; gap: 8px; margin-bottom: 16px; }
+  .shop-action-btn { flex: 1; padding: 9px; border-radius: 10px; border: 1.5px solid var(--mint); background: transparent; font-size: 12px; font-weight: 600; color: var(--sage); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .shop-action-btn:hover { background: var(--mint); color: var(--forest); }
+  .shop-category { margin-bottom: 20px; }
+  .shop-cat-header { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--light); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e8e4de; }
+  .shop-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--white); border-radius: 10px; margin-bottom: 6px; box-shadow: 0 1px 6px rgba(45,80,22,0.06); cursor: pointer; transition: all 0.18s; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .shop-item:active { transform: scale(0.98); }
+  .shop-item.checked { opacity: 0.45; }
+  .shop-item.checked .shop-item-name { text-decoration: line-through; color: var(--mid); }
+  .shop-checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--mint); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; background: var(--white); }
+  .shop-item.checked .shop-checkbox { background: var(--sage); border-color: var(--sage); }
+  .shop-checkbox-tick { color: white; font-size: 13px; font-weight: 700; display: none; }
+  .shop-item.checked .shop-checkbox-tick { display: block; }
+  .shop-item-info { flex: 1; }
+  .shop-item-name { font-size: 14px; font-weight: 500; color: var(--charcoal); }
+  .shop-item-qty { font-size: 11px; color: var(--mid); margin-top: 1px; }
+  .shop-item-organic { font-size: 10px; color: var(--sage); font-weight: 600; background: #EEF5EC; padding: 2px 7px; border-radius: 8px; flex-shrink: 0; }
+  .shop-item.in-pantry { background: #f8f8f8; }
+  .shop-item.in-pantry .shop-item-name { color: var(--light); text-decoration: line-through; }
+  .shop-item.in-pantry .shop-item-qty { color: #bbb; }
+  .shop-item.in-pantry .shop-checkbox { border-color: #ddd; background: #f0f0f0; }
+  .in-pantry-badge { font-size: 10px; font-weight: 700; color: var(--sage); background: #EEF5EC; padding: 2px 8px; border-radius: 8px; flex-shrink: 0; white-space: nowrap; }
+
+  /* PANTRY TAB */
+  .pantry-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .pantry-count { font-size: 13px; color: var(--mid); }
+  .pantry-count strong { color: var(--forest); font-size: 15px; }
+  .pantry-search { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #e0dbd2; font-family: 'DM Sans', sans-serif; font-size: 14px; background: var(--white); margin-bottom: 16px; outline: none; transition: border 0.15s; }
+  .pantry-search:focus { border-color: var(--sage); }
+  .pantry-cat-header { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--light); margin: 16px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #e8e4de; }
+  .pantry-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--white); border-radius: 10px; margin-bottom: 6px; box-shadow: 0 1px 6px rgba(45,80,22,0.06); }
+  .pantry-item-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+  .pantry-item-icon { font-size: 18px; flex-shrink: 0; }
+  .pantry-item-name { font-size: 14px; font-weight: 500; color: var(--charcoal); }
+  .pantry-item-note { font-size: 11px; color: var(--mid); margin-top: 1px; }
+  .pantry-used-btn { padding: 4px 10px; border-radius: 10px; border: 1.5px solid #e0dbd2; background: var(--white); font-size: 11px; font-weight: 600; color: var(--mid); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; white-space: nowrap; }
+  .pantry-used-btn.used { background: #FFF0EE; border-color: #E8948A; color: #C0392B; text-decoration: line-through; }
+  .pantry-note { background: #EEF5EC; border-left: 3px solid var(--sage); border-radius: 0 10px 10px 0; padding: 10px 14px; font-size: 12px; color: var(--forest); margin-bottom: 16px; line-height: 1.5; }
+
+  .beef-note { background: #FFF8F0; border: 1.5px solid #F4C87A; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: #8B5A00; line-height: 1.5; }
+  .beef-note strong { font-weight: 700; }
+
+  .section-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--forest); margin: 0 0 12px; }
+  .week-note { background: var(--white); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--mid); line-height: 1.6; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .week-note strong { color: var(--forest); }
+  .week-note { background: var(--white); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--mid); line-height: 1.6; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .week-note strong { color: var(--forest); }
+
+  /* NUTRITION */
+  .nutrition-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
+  .nutrition-cell { background: var(--warm); border-radius: 10px; padding: 8px 6px; text-align: center; }
+  .nutrition-cell.highlight { background: #EEF5EC; }
+  .nutrition-val { font-size: 16px; font-weight: 700; color: var(--forest); line-height: 1; }
+  .nutrition-label { font-size: 10px; color: var(--mid); margin-top: 3px; font-weight: 500; }
+  .nutrition-sub { font-size: 10px; color: var(--light); margin-top: 6px; text-align: center; }
+  .nutrition-bar { height: 4px; border-radius: 2px; background: #e8e4de; margin-top: 6px; overflow: hidden; }
+  .nutrition-bar-fill { height: 100%; border-radius: 2px; background: var(--sage); transition: width 0.4s ease; }
+  .nutrition-bar-fill.iron { background: var(--clay); }
+  .nutrition-bar-fill.protein { background: var(--forest); }
+  .nutrition-rdi { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--mid); margin-bottom: 3px; }
+  .nutrition-rdi span { font-weight: 600; color: var(--charcoal); }
+  .nutrition-section { margin-top: 4px; }
+
+  /* COOKED BUTTON */
+  .cooked-bar { padding: 14px 18px; border-top: 1px solid #f0ede8; }
+  .cooked-btn { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #e0dbd2; background: var(--white); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--mid); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; -webkit-tap-highlight-color: transparent; }
+  .cooked-btn:hover { border-color: var(--sage); color: var(--forest); background: #EEF5EC; }
+  .cooked-btn.cooked { background: var(--forest); border-color: var(--forest); color: var(--white); }
+  @keyframes cookPop { 0%{transform:scale(1)} 40%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  .cooked-btn.pop { animation: cookPop 0.3s ease; }
+  .cooked-deductions { margin-top: 10px; background: #EEF5EC; border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--forest); line-height: 1.6; display: none; }
+  .cooked-deductions.show { display: block; }
+  .cooked-deductions strong { font-weight: 700; }
+
+  /* COOKED INDICATOR ON CARD HEADER */
+  .cooked-indicator { display: inline-flex; align-items: center; gap: 4px; background: var(--forest); color: white; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; margin-left: 8px; vertical-align: middle; }
+
+  /* MACRO TRACKER */
+  .tracker-date-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .tracker-date-btn { background: var(--white); border: 1.5px solid #e0dbd2; border-radius: 10px; padding: 7px 14px; font-size: 18px; cursor: pointer; transition: all 0.15s; line-height: 1; }
+  .tracker-date-btn:hover { border-color: var(--sage); }
+  .tracker-date-label { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--forest); text-align: center; }
+  .tracker-date-sub { font-size: 11px; color: var(--mid); text-align: center; margin-top: 1px; }
+
+  .tracker-summary { background: var(--white); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .tracker-summary-title { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--light); margin-bottom: 12px; }
+  .tracker-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .tracker-macro-cell { text-align: center; padding: 10px 6px; border-radius: 12px; background: var(--warm); }
+  .tracker-macro-val { font-size: 20px; font-weight: 700; color: var(--forest); line-height: 1; }
+  .tracker-macro-label { font-size: 10px; color: var(--mid); margin-top: 3px; font-weight: 500; }
+  .tracker-macro-cell.cal { background: #FFF8F0; }
+  .tracker-macro-cell.cal .tracker-macro-val { color: var(--clay); }
+  .tracker-iron-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #f0ede8; }
+  .tracker-iron-label { font-size: 12px; font-weight: 600; color: var(--charcoal); min-width: 80px; }
+  .tracker-iron-bar { flex: 1; height: 8px; background: #e8e4de; border-radius: 4px; overflow: hidden; }
+  .tracker-iron-fill { height: 100%; background: var(--clay); border-radius: 4px; transition: width 0.5s ease; }
+  .tracker-iron-pct { font-size: 11px; font-weight: 700; color: var(--clay); min-width: 36px; text-align: right; }
+
+  .tracker-log-btn { width: 100%; padding: 13px; border-radius: 12px; background: var(--forest); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; }
+  .tracker-log-btn:hover { background: var(--sage); }
+
+  .tracker-entries { display: grid; gap: 8px; margin-bottom: 16px; }
+  .tracker-entry { background: var(--white); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); display: flex; align-items: flex-start; gap: 10px; }
+  .tracker-entry-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+  .tracker-entry-info { flex: 1; }
+  .tracker-entry-name { font-size: 14px; font-weight: 600; color: var(--charcoal); }
+  .tracker-entry-macros { font-size: 11px; color: var(--mid); margin-top: 3px; }
+  .tracker-entry-time { font-size: 10px; color: var(--light); margin-top: 2px; }
+  .tracker-entry-remove { background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; padding: 0; transition: color 0.15s; align-self: center; }
+  .tracker-entry-remove:hover { color: #E8948A; }
+  .tracker-empty { text-align: center; padding: 32px 20px; color: var(--mid); font-size: 13px; }
+  .tracker-empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+  .log-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 400; display: none; align-items: flex-end; justify-content: center; }
+  .log-modal-overlay.show { display: flex; }
+  .log-modal { background: var(--white); border-radius: 20px 20px 0 0; padding: 24px 20px 40px; width: 100%; max-width: 680px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+  .log-modal-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--forest); margin-bottom: 4px; }
+  .log-modal-sub { font-size: 12px; color: var(--mid); margin-bottom: 20px; }
+  .log-modal-close { float: right; background: var(--warm); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; margin-top: -4px; }
+  .log-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .log-option-btn { padding: 16px 12px; border-radius: 14px; border: 1.5px solid #e0dbd2; background: var(--white); cursor: pointer; text-align: center; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .log-option-btn:hover, .log-option-btn.selected { border-color: var(--sage); background: #EEF5EC; }
+  .log-option-icon { font-size: 26px; margin-bottom: 6px; }
+  .log-option-label { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+  .log-option-sub { font-size: 11px; color: var(--mid); margin-top: 2px; }
+  .log-input-section { display: none; }
+  .log-input-section.show { display: block; animation: fadeIn 0.2s ease; }
+  .log-field { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1.5px solid #e0dbd2; font-family: 'DM Sans', sans-serif; font-size: 14px; background: var(--cream); outline: none; margin-bottom: 10px; transition: border 0.15s; }
+  .log-field:focus { border-color: var(--sage); background: var(--white); }
+  .log-macro-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .log-macro-field { display: flex; flex-direction: column; gap: 4px; }
+  .log-macro-field label { font-size: 11px; font-weight: 600; color: var(--mid); text-transform: uppercase; letter-spacing: 0.5px; }
+  .log-macro-field input { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1.5px solid #e0dbd2; font-family: 'DM Sans', sans-serif; font-size: 14px; background: var(--cream); outline: none; transition: border 0.15s; }
+  .log-macro-field input:focus { border-color: var(--sage); background: var(--white); }
+  .log-submit-btn { width: 100%; padding: 13px; border-radius: 12px; background: var(--forest); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .log-submit-btn:hover { background: var(--sage); }
+  .log-submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+  .log-scan-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; margin-bottom: 10px; display: none; }
+  .log-analysing { text-align: center; padding: 20px; color: var(--mid); font-size: 13px; }
+  .log-analysing .log-spin { width: 24px; height: 24px; border: 2px solid var(--mint); border-top-color: var(--forest); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
+
+  /* HISTORY */
+  .history-day { margin-bottom: 20px; }
+  .history-day-header { font-size: 12px; font-weight: 700; color: var(--sage); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #e8e4de; }
+
+  /* RECIPE SCANNER */
+  .scan-setup { background: var(--white); border-radius: 16px; padding: 24px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .scan-setup h3 { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--forest); margin-bottom: 8px; }
+  .scan-setup p { font-size: 13px; color: var(--mid); line-height: 1.6; margin-bottom: 16px; }
+  .api-input { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #e0dbd2; font-family: 'DM Sans', sans-serif; font-size: 13px; background: var(--cream); outline: none; transition: border 0.15s; letter-spacing: 0.5px; }
+  .api-input:focus { border-color: var(--sage); background: var(--white); }
+  .api-save-btn { width: 100%; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--forest); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .api-save-btn:hover { background: var(--sage); }
+  .api-link { font-size: 12px; color: var(--sage); margin-top: 10px; display: block; text-align: center; }
+
+  .scan-drop-zone { border: 2px dashed var(--mint); border-radius: 16px; padding: 36px 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--white); margin-bottom: 16px; position: relative; }
+  .scan-drop-zone:hover, .scan-drop-zone.dragover { border-color: var(--sage); background: #EEF5EC; }
+  .scan-drop-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .scan-drop-icon { font-size: 40px; margin-bottom: 10px; }
+  .scan-drop-title { font-size: 15px; font-weight: 600; color: var(--charcoal); margin-bottom: 4px; }
+  .scan-drop-sub { font-size: 12px; color: var(--mid); }
+  .scan-preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; margin-bottom: 12px; display: none; }
+  .scan-btn { width: 100%; padding: 13px; border-radius: 12px; background: var(--forest); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .scan-btn:disabled { background: #aaa; cursor: not-allowed; }
+  .scan-btn:not(:disabled):hover { background: var(--sage); }
+  .scan-spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .scan-result { background: var(--white); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); margin-top: 16px; animation: slideUp 0.3s ease; }
+  .scan-result-title { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--forest); margin-bottom: 4px; }
+  .scan-result-sub { font-size: 12px; color: var(--mid); margin-bottom: 14px; }
+  .scan-ing-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f3ef; }
+  .scan-ing-item:last-child { border-bottom: none; }
+  .scan-ing-check { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--mint); flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; background: var(--white); }
+  .scan-ing-check.on { background: var(--sage); border-color: var(--sage); }
+  .scan-ing-check.on::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+  .scan-ing-text { flex: 1; font-size: 13px; color: var(--charcoal); }
+  .scan-add-btn { width: 100%; margin-top: 14px; padding: 12px; border-radius: 10px; background: var(--sage); color: var(--white); border: none; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .scan-add-btn:hover { background: var(--forest); }
+  .scan-added-list { margin-top: 20px; }
+  .scan-added-header { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--light); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e8e4de; }
+  .scan-added-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--white); border-radius: 8px; margin-bottom: 5px; font-size: 13px; box-shadow: 0 1px 4px rgba(45,80,22,0.06); }
+  .scan-added-remove { background: none; border: none; color: #ccc; font-size: 16px; cursor: pointer; padding: 0 4px; transition: color 0.15s; }
+  .scan-added-remove:hover { color: #E8948A; }
+  .scan-error { background: #FFF0EE; border: 1.5px solid #E8948A; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #C0392B; margin-top: 12px; line-height: 1.5; }
+  .api-set-badge { display: inline-flex; align-items: center; gap: 6px; background: #EEF5EC; color: var(--forest); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 16px; }
+  .api-reset-link { font-size: 12px; color: var(--light); cursor: pointer; margin-left: 8px; text-decoration: underline; }
+
+  /* LIKE / DISLIKE */
+  .meal-rating-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; border-top: 1px solid #f0ede8; background: var(--cream); }
+  .rating-label { font-size: 11px; color: var(--mid); font-weight: 500; }
+  .rating-btns { display: flex; gap: 6px; }
+  .rating-btn { display: flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 16px; border: 1.5px solid #e0dbd2; background: var(--white); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 600; color: var(--mid); transition: all 0.18s; -webkit-tap-highlight-color: transparent; }
+  .rating-btn:active { transform: scale(0.93); }
+  .rating-btn.liked { background: #EEF5EC; border-color: var(--sage); color: var(--forest); }
+  .rating-btn.disliked { background: #FFF0EE; border-color: #E8948A; color: #C0392B; }
+  .rating-btn .btn-emoji { font-size: 15px; }
+  @keyframes ratingPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  .rating-btn.pop { animation: ratingPop 0.3s ease; }
+
+  /* RATINGS SUMMARY TAB */
+  .ratings-summary { display: grid; gap: 10px; }
+  .rating-row { background: var(--white); border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; }
+  .rating-row-emoji { font-size: 20px; flex-shrink: 0; }
+  .rating-row-info { flex: 1; }
+  .rating-row-meal { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+  .rating-row-day { font-size: 11px; color: var(--mid); margin-top: 2px; }
+  .rating-row-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 10px; flex-shrink: 0; }
+  .badge-liked { background: #EEF5EC; color: var(--forest); }
+  .badge-disliked { background: #FFF0EE; color: #C0392B; }
+  .ratings-empty { text-align: center; padding: 48px 20px; color: var(--mid); font-size: 14px; }
+  .ratings-empty .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .ratings-section-header { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--light); margin: 16px 0 8px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>Family Meal Plan</h1>
+      <div class="header-sub">Week 2 · Farmstead Meats · High Iron & Protein</div>
+    </div>
+    <button class="freezer-btn" onclick="openFreezer()">🧊 Freezer</button>
+  </div>
+  <div class="day-tabs" id="dayTabs"></div>
+</div>
+
+<div class="main" id="mainContent"></div>
+
+<div class="floating-timer" id="floatingTimer">
+  <div class="ft-label">⏱ TIMER RUNNING</div>
+  <div class="ft-time" id="ftTime">00:00</div>
+  <div class="ft-meal" id="ftMeal"></div>
+  <button class="ft-stop" onclick="stopTimer()">Stop Timer</button>
+</div>
+
+<div class="modal-overlay" id="freezerModal" onclick="closeFreezerOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeFreezer()">✕</button>
+    <h2>🧊 Freezer Inventory</h2>
+    <div class="modal-sub" id="freezerModalSub">Remaining after Week 1 meal plan</div>
+    <div class="freezer-grid" id="freezerGrid"></div>
+  </div>
+</div>
+
+<!-- Log Meal Modal -->
+<div class="log-modal-overlay" id="logModal" onclick="closeLogModalOutside(event)">
+  <div class="log-modal" id="logModalInner">
+    <button class="log-modal-close" onclick="closeLogModal()">✕</button>
+    <div class="log-modal-title">Log a Meal</div>
+    <div class="log-modal-sub">Add to today's macro tracker</div>
+    <div class="log-options">
+      <div class="log-option-btn" id="logOptPhoto" onclick="selectLogOption('photo')">
+        <div class="log-option-icon">📸</div>
+        <div class="log-option-label">Photo of meal</div>
+        <div class="log-option-sub">AI estimates macros</div>
+      </div>
+      <div class="log-option-btn" id="logOptLabel" onclick="selectLogOption('label')">
+        <div class="log-option-icon">🏷️</div>
+        <div class="log-option-label">Nutrition label</div>
+        <div class="log-option-sub">Photo or scan label</div>
+      </div>
+      <div class="log-option-btn" id="logOptPlan" onclick="selectLogOption('plan')">
+        <div class="log-option-icon">📋</div>
+        <div class="log-option-label">From meal plan</div>
+        <div class="log-option-sub">Use today's meals</div>
+      </div>
+      <div class="log-option-btn" id="logOptManual" onclick="selectLogOption('manual')">
+        <div class="log-option-icon">✏️</div>
+        <div class="log-option-label">Manual entry</div>
+        <div class="log-option-sub">Type it in</div>
+      </div>
+    </div>
+    <div id="logInputArea"></div>
+  </div>
+</div>
+
+<script>
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+let activeDay = "Monday";
+let activeStore = "woolworths";
+let timerInterval = null, timerSeconds = 0;
+let checkedItems = JSON.parse(localStorage.getItem('checkedItems') || '{}');
+
+// ─── SHOPPING DATA ───────────────────────────────────────────────────────────
+const shopData = {
+  woolworths: {
+    beefNote: "🐄 Also add: Woolworths Beef Mince 500g x2 · Woolworths Beef Chuck Steak 1kg — not in Farmstead packs",
+    categories: [
+      { name: "🌿 Fresh Produce", items: [
+        { name: "Macro Organic Sweet Potato 1kg", qty: "x2", organic: true },
+        { name: "Butternut Pumpkin Half", qty: "x2", organic: false },
+        { name: "Broccolini Bunch", qty: "x2", organic: false },
+        { name: "Macro Organic Baby Spinach 120g", qty: "x2", organic: true },
+        { name: "Macro Organic Carrots 1kg", qty: "x1", organic: true },
+        { name: "Parsnip Loose", qty: "x4", organic: false },
+        { name: "Fennel Bulb", qty: "x1", organic: false },
+        { name: "Lebanese Cucumber", qty: "x2", organic: false },
+        { name: "Pink Lady Apples", qty: "x4", organic: false },
+        { name: "Hass Avocados", qty: "x4", organic: false },
+        { name: "Brown Onions 1kg", qty: "x1", organic: false },
+        { name: "Garlic Loose", qty: "x1 bulb", organic: false },
+        { name: "Lemons", qty: "x2", organic: false },
+        { name: "Limes", qty: "x2", organic: false },
+        { name: "Bok Choy / Asian Greens", qty: "x2 bunches", organic: false },
+        { name: "Spring Onions", qty: "x1 bunch", organic: false },
+        { name: "Zucchini", qty: "x3", organic: false },
+      ]},
+      { name: "🥫 Pantry", items: [
+        { name: "Macro Organic Red Lentils 500g", qty: "x1", organic: true },
+        { name: "SunRice Medium Grain Rice 1kg", qty: "x1", organic: false },
+        { name: "San Remo Egg Noodles 250g", qty: "x1", organic: false },
+        { name: "Woolworths Chickpeas 400g", qty: "x2", organic: false },
+        { name: "Woolworths Diced Tomatoes 400g", qty: "x3", organic: false },
+        { name: "Ayam Coconut Milk 400ml", qty: "x2", organic: false },
+        { name: "Campbell's Real Stock Chicken 1L", qty: "x2", organic: false },
+        { name: "Apple Juice 1L (no added sugar)", qty: "x1", organic: false },
+        { name: "PureHarvest Organic Tamari 500ml", qty: "x1", organic: true },
+        { name: "Sesame Oil 250ml", qty: "x1", organic: false },
+        { name: "Cobram Estate EVOO 375ml", qty: "x1", organic: false },
+        { name: "Woolworths Soft Flour Tortillas 8pk", qty: "x1", organic: false },
+        { name: "Woolworths Flatbreads / Pita 6pk", qty: "x1", organic: false },
+        { name: "Woolworths Frozen Peas 1kg", qty: "x1", organic: false },
+        { name: "Woolworths Frozen Corn 500g", qty: "x1", organic: false },
+      ]},
+      { name: "🧀 Dairy & Fridge", items: [
+        { name: "Jalna Pot Set Full Cream Yoghurt 1kg", qty: "x1", organic: false },
+        { name: "Macro Free Range Eggs 12pk", qty: "x1", organic: true },
+        { name: "Lurpak Unsalted Butter 250g", qty: "x1", organic: false },
+      ]},
+      { name: "🐄 Beef (from shops)", items: [
+        { name: "Woolworths Beef Mince 500g", qty: "x2", organic: false },
+        { name: "Woolworths Beef Chuck Steak 1kg", qty: "x1", organic: false },
+      ]},
+    ]
+  },
+  coles: {
+    beefNote: "🐄 Also add: Coles Beef Mince 500g x2 · Coles Beef Chuck Steak 1kg — not in Farmstead packs",
+    categories: [
+      { name: "🌿 Fresh Produce", items: [
+        { name: "Coles Organic Sweet Potato 1kg", qty: "x2", organic: true },
+        { name: "Butternut Pumpkin Half", qty: "x2", organic: false },
+        { name: "Broccolini Bunch", qty: "x2", organic: false },
+        { name: "Coles Organic Baby Spinach 150g", qty: "x2", organic: true },
+        { name: "Coles Organic Carrots 1kg", qty: "x1", organic: true },
+        { name: "Parsnip Loose", qty: "x4", organic: false },
+        { name: "Fennel Bulb", qty: "x1", organic: false },
+        { name: "Lebanese Cucumber", qty: "x2", organic: false },
+        { name: "Pink Lady Apples", qty: "x4", organic: false },
+        { name: "Hass Avocados", qty: "x4", organic: false },
+        { name: "Brown Onions 1kg", qty: "x1", organic: false },
+        { name: "Garlic Loose", qty: "x1 bulb", organic: false },
+        { name: "Lemons", qty: "x2", organic: false },
+        { name: "Limes", qty: "x2", organic: false },
+        { name: "Bok Choy / Asian Greens", qty: "x2 bunches", organic: false },
+        { name: "Spring Onions", qty: "x1 bunch", organic: false },
+        { name: "Zucchini", qty: "x3", organic: false },
+      ]},
+      { name: "🥫 Pantry", items: [
+        { name: "Coles Organic Red Lentils 500g", qty: "x1", organic: true },
+        { name: "SunRice Medium Grain Rice 1kg", qty: "x1", organic: false },
+        { name: "San Remo Egg Noodles 250g", qty: "x1", organic: false },
+        { name: "Coles Chickpeas 400g", qty: "x2", organic: false },
+        { name: "Coles Certified Organic Diced Tomatoes 400g", qty: "x3", organic: true },
+        { name: "Coles Coconut Milk 400ml", qty: "x2", organic: false },
+        { name: "Massel Chicken Style Liquid Stock 1L", qty: "x2", organic: false },
+        { name: "Apple Juice 1L (no added sugar)", qty: "x1", organic: false },
+        { name: "Coles Tamari Soy Sauce 500ml", qty: "x1", organic: false },
+        { name: "Sesame Oil 250ml", qty: "x1", organic: false },
+        { name: "Cobram Estate EVOO 375ml", qty: "x1", organic: false },
+        { name: "Old El Paso Flour Tortillas 8pk", qty: "x1", organic: false },
+        { name: "Coles Pita Bread 6pk", qty: "x1", organic: false },
+        { name: "McCain Garden Peas 1kg", qty: "x1", organic: false },
+        { name: "Green Giant Frozen Corn 500g", qty: "x1", organic: false },
+      ]},
+      { name: "🧀 Dairy & Fridge", items: [
+        { name: "Jalna Pot Set Yoghurt 1kg", qty: "x1", organic: false },
+        { name: "Coles Free Range Eggs 12pk", qty: "x1", organic: false },
+        { name: "Western Star Unsalted Butter 250g", qty: "x1", organic: false },
+      ]},
+      { name: "🐄 Beef (from shops)", items: [
+        { name: "Coles Beef Mince 500g", qty: "x2", organic: false },
+        { name: "Coles Beef Chuck Steak 1kg", qty: "x1", organic: false },
+      ]},
+    ]
+  }
+};
+
+// ─── MEAL DATA — WEEK 2 ──────────────────────────────────────────────────────
+const meals = {
+  Monday: {
+    lunch: { title: "Lamb Riblet & Lentil Soup", type: "Lunch", iron: "★★★", time: "2.5 hrs", serves: "4", meat: "Lamb Riblets",
+      babyNote: "Pull riblet meat off bones and blend with lentils and carrot for an iron-rich puree. Freeze extras in ice cube trays.",
+      ingredients: ["1 pack lamb riblets (500g)","½ cup red lentils","2 carrots, diced","1 parsnip, diced","1 onion, halved","3 garlic cloves","1 tsp cumin","1 tsp turmeric","2 bay leaves","1.5L water or stock","Salt, pepper, lemon juice"],
+      steps: [
+        { text: "Place riblets in a large pot with water, onion, garlic and bay leaves. Bring to boil, skim foam.", tip: null },
+        { text: "Simmer on low for 1.5 hours until meat is very tender.", timer: null, tip: "The longer the simmer the richer the broth and mineral content." },
+        { text: "Remove riblets. Pull meat off bones and return to pot. Discard bones.", tip: null },
+        { text: "Add lentils, carrot, parsnip, cumin and turmeric. Simmer 20 min until lentils are completely soft.", timer: 20, tip: null },
+        { text: "Season with salt, pepper and a squeeze of lemon.", tip: null },
+        { text: "Baby: blend smooth. Toddler: serve chunky with soft bread.", tip: null }
+      ]
+    },
+    dinner: { title: "Honey Soy Pork Spare Ribs with Sweet Potato & Broccolini", type: "Dinner", iron: "★★", time: "2 hrs", serves: "4", meat: "Pork Spare Ribs x1",
+      babyNote: "Remove rib meat from bones and chop finely or blend with sweet potato. Skip honey for babies under 12 months — the soy alone is still delicious.",
+      ingredients: ["1 pack pork spare ribs (600g)","2 tbsp tamari or soy sauce","1 tbsp honey (omit under 12mo)","1 tbsp apple cider vinegar","2 garlic cloves, minced","1 tsp ginger, grated","400g sweet potato, cubed","1 bunch broccolini","Olive oil, salt, pepper"],
+      steps: [
+        { text: "Mix tamari, honey, vinegar, garlic and ginger into a marinade. Coat ribs and marinate 30 min.", tip: "Overnight marinade gives much deeper flavour." },
+        { text: "Preheat oven to 180°C. Place ribs on a lined tray, cover tightly with foil.", tip: null },
+        { text: "Roast covered for 1.5 hours.", timer: 90, tip: null },
+        { text: "Remove foil, baste with pan juices, roast uncovered 20 min until caramelised.", timer: 20, tip: null },
+        { text: "Meanwhile toss sweet potato in olive oil, salt and pepper. Roast 25 min on a separate tray.", timer: 25, tip: null },
+        { text: "Steam broccolini 3 min. Serve everything together.", timer: 3, tip: null },
+        { text: "Baby: rib meat blended with sweet potato. Toddler: ribs cut between the bones with sweet potato mash.", tip: null }
+      ]
+    }
+  },
+  Tuesday: {
+    lunch: { title: "Leftover Pork Rib Fried Rice", type: "Lunch", iron: "★★", time: "15 min", serves: "4", meat: "Pork Ribs (Monday leftover)",
+      babyNote: "Mash fried rice with a fork for baby — soft rice with egg and veg is a great texture combination.",
+      ingredients: ["Leftover pork rib meat, shredded","2 cups cooked rice (cold, day-old is best)","2 eggs, beaten","1 cup frozen peas","½ cup frozen corn","2 tbsp tamari or soy sauce","1 tsp sesame oil","2 spring onions, sliced","Olive oil for frying"],
+      steps: [
+        { text: "Heat oil in a large pan or wok over high heat.", tip: null },
+        { text: "Add cold rice and stir-fry 3 min until slightly crispy.", timer: 3, tip: "Cold rice works best — freshly cooked goes mushy." },
+        { text: "Push rice to the side. Add beaten eggs and scramble, then mix through the rice.", tip: null },
+        { text: "Add peas, corn and pork. Stir-fry 2 min.", timer: 2, tip: null },
+        { text: "Add tamari and sesame oil. Toss to combine. Top with spring onions.", tip: null },
+        { text: "Baby: mash a portion with a fork. Toddler: serve as is — great self-feeding food.", tip: null }
+      ]
+    },
+    dinner: { title: "Chicken Breast & Vegetable Coconut Curry", type: "Dinner", iron: "★★", time: "35 min", serves: "4", meat: "Chicken Breast x1",
+      babyNote: "Blend a portion with extra coconut milk before adding any seasoning. Mild and creamy — a great first curry for babies.",
+      ingredients: ["1 pack chicken breast (500g), diced","1 tin coconut milk (400ml)","400g tin diced tomatoes","1 onion, diced","3 garlic cloves","1 tsp ginger, grated","1 tsp curry powder","½ tsp turmeric","1 tsp cumin","200g sweet potato, cubed","1 cup baby spinach","Olive oil, salt","Rice to serve"],
+      steps: [
+        { text: "Heat oil in a deep pan. Sauté onion, garlic and ginger 3–4 min.", tip: null },
+        { text: "Add curry powder, turmeric and cumin. Stir and cook 1 min.", tip: "Frying the spices first blooms their flavour." },
+        { text: "Add chicken and cook until sealed, 4–5 min.", tip: null },
+        { text: "Add sweet potato, tomatoes and coconut milk. Stir well.", tip: null },
+        { text: "Simmer 20 min until chicken is cooked through and sweet potato is tender.", timer: 20, tip: null },
+        { text: "Stir in baby spinach until wilted. Taste and season.", tip: null },
+        { text: "Baby: blend a portion before seasoning with extra coconut milk. Toddler: serve over rice.", tip: null }
+      ]
+    }
+  },
+  Wednesday: {
+    lunch: { title: "Chicken Strip Wraps with Avocado & Cucumber", type: "Lunch", iron: "★★", time: "20 min", serves: "4", meat: "Chicken Strips x1",
+      babyNote: "Chop strips finely and mash with avocado for baby. Offer soft wrap pieces as finger food from 7+ months.",
+      ingredients: ["1 pack chicken strips (500g)","4 soft flour tortillas","2 avocados, mashed","1 cucumber, sliced","1 cup baby spinach","Greek yoghurt as sauce","Juice of 1 lemon","1 tsp cumin","Salt, pepper, olive oil"],
+      steps: [
+        { text: "Season chicken strips with cumin, salt and pepper.", tip: null },
+        { text: "Cook in a pan with olive oil over medium-high heat, 4–5 min per side until golden.", timer: 10, tip: null },
+        { text: "Mash avocado with lemon juice and a pinch of salt.", tip: null },
+        { text: "Assemble wraps with avocado, chicken, cucumber and spinach. Drizzle with yoghurt.", tip: null },
+        { text: "Baby: chop strips finely and mash with avocado. Toddler: cut wrap into small pinwheel rolls.", tip: null }
+      ]
+    },
+    dinner: { title: "Beef Mince Shepherd's Pie with Sweet Potato Mash", type: "Dinner", iron: "★★★", time: "55 min", serves: "5–6", meat: "Beef Mince (from shops)",
+      babyNote: "Scoop from the centre — the mince filling blends beautifully with the sweet potato topping. One of the most filling meals in the plan.",
+      ingredients: ["1kg beef mince","1 onion, diced","2 garlic cloves","2 carrots, grated","1 zucchini, grated","400g tin diced tomatoes","2 tbsp tomato paste","1 cup beef stock","1 tsp Worcestershire sauce","1 tsp dried thyme","Salt, pepper","800g sweet potato, peeled & cubed","2 tbsp butter","Splash of milk"],
+      steps: [
+        { text: "Preheat oven to 190°C. Boil sweet potato 15 min until tender.", timer: 15, tip: null },
+        { text: "Meanwhile brown mince in a large oven-safe pan. Drain excess fat.", tip: null },
+        { text: "Add onion, garlic, carrot and zucchini. Cook 5 min.", timer: 5, tip: null },
+        { text: "Add tomatoes, tomato paste, stock, Worcestershire and thyme. Simmer 15 min.", timer: 15, tip: null },
+        { text: "Drain sweet potato and mash with butter and milk until smooth.", tip: null },
+        { text: "Spoon mash over the mince filling. Rough up the top with a fork.", tip: null },
+        { text: "Bake 20–25 min until top is golden.", timer: 22, tip: "Saves as tomorrow's soup — don't throw out leftovers!" },
+        { text: "Baby: scoop filling and mash together. Toddler: serve in a bowl.", tip: null }
+      ]
+    }
+  },
+  Thursday: {
+    lunch: { title: "Shepherd's Pie Soup", type: "Lunch", iron: "★★★", time: "15 min", serves: "4", meat: "Beef (Wednesday leftover)",
+      babyNote: "Blend smooth for baby with extra stock. The sweet potato already in the pie makes it naturally silky.",
+      ingredients: ["Leftover shepherd's pie (filling + mash)","500ml beef or chicken stock","Extra baby spinach (optional)","Salt, pepper"],
+      steps: [
+        { text: "Combine leftover shepherd's pie with stock in a pot.", tip: null },
+        { text: "Bring to a simmer and stir — the mash dissolves into the broth.", tip: null },
+        { text: "Add extra spinach or veg if desired. Simmer 5 min.", timer: 5, tip: null },
+        { text: "Baby: blend smooth. Toddler: serve chunky with soft bread.", tip: "Zero waste — one of the best leftover transforms in the plan." }
+      ]
+    },
+    dinner: { title: "Slow Cooker Lamb Cutlets with Chickpeas, Tomato & Spinach", type: "Dinner", iron: "★★★", time: "6 hrs LOW / 3 hrs HIGH", serves: "4–5", meat: "Lamb Cutlets x2",
+      babyNote: "Slow-cooked cutlets become completely fall-apart tender. Pull meat off bones, blend with chickpeas and spinach. Very high iron meal.",
+      ingredients: ["2 packs lamb cutlets (1kg)","1 tin chickpeas, drained","400g tin diced tomatoes","1 onion, diced","3 garlic cloves","1 tsp cumin","1 tsp smoked paprika","1 tsp dried oregano","300ml stock","2 cups baby spinach","Salt, pepper","Couscous or rice to serve"],
+      steps: [
+        { text: "Season cutlets with salt, pepper, cumin and paprika.", tip: null },
+        { text: "Optional: sear in a hot pan 2 min each side before slow cooking.", tip: "Adds flavour but can be skipped on busy days." },
+        { text: "Place onion, garlic, chickpeas and tomatoes in slow cooker base.", tip: null },
+        { text: "Sit cutlets on top. Pour stock around sides. Add oregano.", tip: null },
+        { text: "Cook on LOW 6 hrs or HIGH 3 hrs.", timer: null, tip: null },
+        { text: "Stir in baby spinach for the last 5 min.", tip: null },
+        { text: "Baby: pull meat off bones, blend with chickpeas and cooking liquid. Toddler: serve over couscous.", tip: null }
+      ]
+    }
+  },
+  Friday: {
+    lunch: { title: "Lamb & Chickpea Flatbreads with Cucumber Yoghurt", type: "Lunch", iron: "★★★", time: "10 min", serves: "4", meat: "Lamb Cutlets (Thursday leftover)",
+      babyNote: "Mash lamb and chickpeas with yoghurt for baby. Offer soft flatbread strips as finger food.",
+      ingredients: ["Leftover lamb and chickpeas from Thursday","4 flatbreads or pita","1 cup Greek yoghurt","½ cucumber, finely diced","1 garlic clove, grated","Juice of half a lemon","Baby spinach or rocket"],
+      steps: [
+        { text: "Mix yoghurt with cucumber, garlic and lemon juice.", tip: null },
+        { text: "Warm flatbreads in a dry pan or microwave.", tip: null },
+        { text: "Reheat lamb and chickpeas gently with a splash of water.", tip: null },
+        { text: "Assemble flatbreads with spinach, lamb, chickpeas and yoghurt sauce.", tip: null },
+        { text: "Baby: mash lamb and chickpeas with yoghurt. Toddler: roll flatbread into a wrap.", tip: null }
+      ]
+    },
+    dinner: { title: "Apple & Fennel Slow Roast Pork Spare Ribs", type: "Dinner", iron: "★★", time: "2.5 hrs", serves: "4", meat: "Pork Spare Ribs x1",
+      babyNote: "Remove rib meat from bones and blend with stewed apple and sweet potato. The apple adds natural sweetness that babies love.",
+      ingredients: ["1 pack pork spare ribs (600g)","2 apples, cored & quartered","1 fennel bulb, sliced","1 onion, quartered","300ml apple juice or stock","1 tsp cumin","1 tsp smoked paprika","Salt, pepper","Sweet potato mash to serve"],
+      steps: [
+        { text: "Season ribs with cumin, paprika, salt and pepper.", tip: null },
+        { text: "Place onion, fennel and apple in a roasting dish.", tip: null },
+        { text: "Sit ribs on top. Pour apple juice around the sides.", tip: null },
+        { text: "Cover tightly with foil and roast at 160°C for 2 hours.", timer: 120, tip: "Low and slow melts the collagen and makes ribs fall off the bone." },
+        { text: "Remove foil, increase to 200°C and roast 20 min more until caramelised.", timer: 20, tip: null },
+        { text: "Baby: rib meat blended with apple and sweet potato. Toddler: ribs cut between the bones.", tip: null }
+      ]
+    }
+  },
+  Saturday: {
+    lunch: { title: "Pork Medallion Stir-fry with Noodles & Asian Greens", type: "Lunch", iron: "★★", time: "25 min", serves: "4", meat: "Pork Medallions x2",
+      babyNote: "Cut noodles into small pieces for toddler. Blend pork and greens with a little broth for baby.",
+      ingredients: ["2 packs pork medallions (600g), sliced thin","200g egg noodles or rice noodles","2 cups bok choy or Asian greens, chopped","2 garlic cloves, minced","1 tsp fresh ginger","2 tbsp tamari or soy sauce","1 tsp sesame oil","1 tbsp olive oil","Sesame seeds to serve"],
+      steps: [
+        { text: "Cook noodles per packet instructions. Drain and set aside.", timer: 8, tip: null },
+        { text: "Heat oil in a wok or large pan over high heat.", tip: null },
+        { text: "Stir-fry pork medallion slices 3–4 min until cooked through.", timer: 4, tip: "High heat and quick cooking keeps pork tender — don't crowd the pan." },
+        { text: "Add garlic and ginger, stir 30 seconds.", tip: null },
+        { text: "Add greens and stir-fry 2 min.", timer: 2, tip: null },
+        { text: "Add noodles, tamari and sesame oil. Toss well.", tip: null },
+        { text: "Baby: blend pork and greens with broth. Toddler: cut noodles with scissors, serve in a bowl.", tip: null }
+      ]
+    },
+    dinner: { title: "Whole Roast Chicken with Root Vegetables & Gravy", type: "Dinner", iron: "★★★", time: "1 hr 30 min", serves: "4–5", meat: "Whole Chicken x1",
+      babyNote: "Breast meat is softest for baby — shred finely or blend with roasted carrot. Save the carcass for next week's bone broth!",
+      ingredients: ["1 whole chicken (~1.4kg)","4 carrots, roughly chopped","3 parsnips, roughly chopped","1 onion, quartered","1 garlic bulb, halved","Olive oil, salt, pepper","1 tsp dried thyme","1 tsp smoked paprika","1 lemon, halved","300ml chicken stock","1 tbsp cornflour + 2 tbsp water"],
+      steps: [
+        { text: "Preheat oven to 200°C. Rub chicken with olive oil, salt, pepper, thyme and paprika.", tip: null },
+        { text: "Stuff cavity with lemon halves and garlic cloves.", tip: null },
+        { text: "Place vegetables and garlic bulb in a roasting tray. Sit chicken on top.", tip: null },
+        { text: "Pour stock into the tray. Roast 1 hr 15–20 min until juices run clear.", timer: 80, tip: "Internal temp at thigh should reach 75°C." },
+        { text: "Rest chicken 10 min. Pour tray juices into a small saucepan.", tip: "Resting is essential — keeps the chicken juicy." },
+        { text: "Add cornflour slurry to juices and stir over heat until thickened into gravy.", timer: 5, tip: null },
+        { text: "Baby: shred breast meat, blend with roasted carrot and a little gravy. Toddler: serve with veg and gravy.", tip: "Save the carcass in the freezer for next week's bone broth!" }
+      ]
+    }
+  },
+  Sunday: {
+    lunch: { title: "Shredded Chicken Tacos with Corn, Avocado & Yoghurt", type: "Lunch", iron: "★★", time: "10 min", serves: "4", meat: "Chicken (Saturday leftover)",
+      babyNote: "Mash chicken with avocado and corn for baby. Great texture combination for a 7-month-old.",
+      ingredients: ["Leftover shredded roast chicken","8 small soft corn or flour tortillas","2 avocados, mashed","1 cup corn kernels (frozen, thawed)","Greek yoghurt","Juice of 1 lime","Baby spinach or iceberg","Salt, pepper"],
+      steps: [
+        { text: "Warm tortillas in a dry pan or microwave.", tip: null },
+        { text: "Mix avocado with lime juice and a pinch of salt.", tip: null },
+        { text: "Reheat chicken gently with a splash of stock.", tip: null },
+        { text: "Assemble tacos with avocado, chicken, corn and spinach. Top with yoghurt.", tip: null },
+        { text: "Baby: mash chicken with avocado and corn. Toddler: mini tacos folded in half.", tip: null }
+      ]
+    },
+    dinner: { title: "Pork Roast with Roasted Pumpkin, Apple Sauce & Greens", type: "Dinner", iron: "★★", time: "1 hr 45 min", serves: "5–6", meat: "Pork Roast x1",
+      babyNote: "Pork roast blends beautifully with pumpkin and apple sauce for baby. Save any leftover pork for next week's lunches.",
+      ingredients: ["1 pork roast (~1.4kg)","600g pumpkin, cubed","2 tbsp apple sauce (from pantry)","1 onion, quartered","3 garlic cloves","1 tsp fennel seeds","1 tsp smoked paprika","Olive oil, salt, pepper","Steamed greens to serve"],
+      steps: [
+        { text: "Preheat oven to 220°C. Score pork skin deeply and rub with salt, fennel seeds and paprika.", tip: "Scoring the skin deeply is key for crispy crackling." },
+        { text: "Roast at 220°C for 20 min to crackle the skin.", timer: 20, tip: null },
+        { text: "Reduce to 180°C. Add pumpkin, onion and garlic to the tray around the pork.", tip: null },
+        { text: "Roast 1 hr 15 min more until pork is cooked through (71°C internal).", timer: 75, tip: null },
+        { text: "Rest pork 15 min before carving.", timer: 15, tip: null },
+        { text: "Serve with roasted pumpkin, apple sauce and steamed greens.", tip: null },
+        { text: "Baby: blend pork with pumpkin and apple sauce. Toddler: small slices with mashed pumpkin.", tip: "Crackling: adults only! Remove before blending for baby." }
+      ]
+    }
+  }
+};
+
+
+// ─── NUTRITION DATA (per adult serving) ──────────────────────────────────────
+// Values are approximate per adult serve. Iron RDI: adults ~8-18mg, toddler ~7mg, baby ~11mg
+const nutrition = {
+  'Monday:lunch':    { cal: 290, protein: 30, carbs: 22, fat: 9,  iron: 4.2, fibre: 6.1, note: "Lamb riblets are exceptionally high in haem iron — one of the best cuts for iron." },
+  'Monday:dinner':   { cal: 440, protein: 34, carbs: 28, fat: 18, iron: 2.4, fibre: 4.8, note: "Skip honey for babies under 12 months. Sweet potato adds beta-carotene and Vitamin A." },
+  'Tuesday:lunch':   { cal: 380, protein: 26, carbs: 42, fat: 12, iron: 2.8, fibre: 4.2, note: "Cold day-old rice has higher resistant starch — better for gut health." },
+  'Tuesday:dinner':  { cal: 420, protein: 36, carbs: 30, fat: 16, iron: 2.1, fibre: 5.4, note: "Coconut milk adds healthy saturated fats important for baby brain development." },
+  'Wednesday:lunch': { cal: 340, protein: 32, carbs: 24, fat: 14, iron: 1.8, fibre: 4.0, note: "Avocado adds monounsaturated fats and aids absorption of fat-soluble vitamins." },
+  'Wednesday:dinner':{ cal: 510, protein: 44, carbs: 44, fat: 14, iron: 5.1, fibre: 7.2, note: "Beef mince with hidden veg is one of the highest iron meals in the plan." },
+  'Thursday:lunch':  { cal: 270, protein: 22, carbs: 26, fat: 8,  iron: 3.8, fibre: 5.6, note: "Zero-waste meal — all the iron and nutrients from Wednesday's dinner carry through." },
+  'Thursday:dinner': { cal: 470, protein: 40, carbs: 28, fat: 18, iron: 4.9, fibre: 7.8, note: "Lamb cutlets + chickpeas is a powerhouse iron combination — haem and non-haem together." },
+  'Friday:lunch':    { cal: 360, protein: 32, carbs: 34, fat: 10, iron: 4.2, fibre: 5.8, note: "Leftover lamb retains full iron. Chickpeas add plant protein and fibre." },
+  'Friday:dinner':   { cal: 400, protein: 30, carbs: 22, fat: 20, iron: 2.0, fibre: 3.8, note: "Apple adds Vitamin C to boost non-haem iron absorption from the pork." },
+  'Saturday:lunch':  { cal: 460, protein: 36, carbs: 42, fat: 14, iron: 2.2, fibre: 4.4, note: "Sesame seeds add extra iron and calcium. Great zinc source from the pork medallions." },
+  'Saturday:dinner': { cal: 490, protein: 42, carbs: 20, fat: 22, iron: 3.8, fibre: 4.6, note: "Whole roast chicken is excellent for both kids — soft breast meat ideal for baby." },
+  'Sunday:lunch':    { cal: 380, protein: 30, carbs: 32, fat: 16, iron: 2.0, fibre: 5.2, note: "Lime juice provides Vitamin C to boost iron absorption from chicken." },
+  'Sunday:dinner':   { cal: 520, protein: 38, carbs: 24, fat: 26, iron: 2.4, fibre: 4.0, note: "Pork roast + pumpkin blends into a naturally sweet baby puree. High in Vitamin A." },
+};
+
+// Iron RDI reference (mg/day): adult female 18mg, adult male 8mg, toddler 7mg, baby 11mg
+const ironRDI = { adult: 13, toddler: 7, baby: 11 };
+
+// What each meal uses from the freezer — Week 2
+const mealFreezerUse = {
+  'Monday:lunch':    [{ cut: 'Riblets', qty: 1, animal: '🐑' }],
+  'Monday:dinner':   [{ cut: 'Spare Ribs', qty: 1, animal: '🐷' }],
+  'Tuesday:lunch':   [], // leftovers
+  'Tuesday:dinner':  [{ cut: 'Breast', qty: 1, animal: '🍗' }],
+  'Wednesday:lunch': [{ cut: 'Strips', qty: 1, animal: '🍗' }],
+  'Wednesday:dinner':[], // beef from shops
+  'Thursday:lunch':  [], // leftovers
+  'Thursday:dinner': [{ cut: 'Cutlets', qty: 2, animal: '🐑' }],
+  'Friday:lunch':    [], // leftovers
+  'Friday:dinner':   [{ cut: 'Spare Ribs', qty: 1, animal: '🐷' }],
+  'Saturday:lunch':  [{ cut: 'Medallions', qty: 2, animal: '🐷' }],
+  'Saturday:dinner': [{ cut: 'Whole Chicken', qty: 1, animal: '🍗' }],
+  'Sunday:lunch':    [], // from Saturday
+  'Sunday:dinner':   [{ cut: 'Roast', qty: 1, animal: '🐷' }],
+};
+
+let cookedMeals = JSON.parse(localStorage.getItem('cookedMeals') || '{}');
+
+function saveCookedMeals() {
+  try { localStorage.setItem('cookedMeals', JSON.stringify(cookedMeals)); } catch(e) {}
+}
+
+function toggleCooked(key, btn) {
+  const wasCooked = !!cookedMeals[key];
+  cookedMeals[key] = !wasCooked;
+  saveCookedMeals();
+
+  // Animate
+  btn.classList.add('pop');
+  setTimeout(() => btn.classList.remove('pop'), 320);
+
+  // Update button appearance
+  const isCooked = cookedMeals[key];
+  btn.classList.toggle('cooked', isCooked);
+  btn.innerHTML = isCooked ? '✅ Cooked!' : '👨‍🍳 Mark as Cooked';
+
+  // Show/hide deductions
+  const deductEl = document.getElementById('deduct-' + key);
+  if (deductEl) deductEl.classList.toggle('show', isCooked);
+
+  // Update card header indicator
+  const indicator = document.getElementById('cooked-ind-' + key);
+  if (indicator) indicator.style.display = isCooked ? 'inline-flex' : 'none';
+}
+
+const snacks = [
+  { name: "🍖 Lamb Riblet Puree Cubes", desc: "Extra riblet meat from Monday's soup blended with lentils and carrot. Freeze in ice cube trays — perfect iron-rich baby food all week.", timing: "From Monday leftovers" },
+  { name: "🍗 Chicken & Avocado Mash", desc: "Leftover roast chicken breast mashed with avocado and a squeeze of lime. High protein, healthy fats. Great for both kids.", timing: "From Saturday leftovers" },
+  { name: "🥚 Hard Boiled Eggs", desc: "Boil 6 eggs. Slice for toddler, mash with avocado for baby. Easiest high-iron high-protein snack with minimal prep.", timing: "Prep 2x per week" },
+  { name: "🍌 Banana Oat Energy Balls", desc: "Mash 2 ripe bananas with 1 cup rolled oats, 2 tbsp nut butter and 1 tbsp chia seeds. Roll into balls and refrigerate.", timing: "Sunday batch cook" },
+  { name: "🫘 Hummus & Cucumber", desc: "Blend tinned chickpeas with tahini, lemon, garlic and olive oil. Serve with cucumber spears for toddler, on a rice cake for baby.", timing: "Ready to go" },
+  { name: "🍎 Yoghurt with Stewed Apple", desc: "Stew diced apple with cinnamon 10 min. Serve over full-fat Greek yoghurt. Vitamin C in the apple boosts iron absorption from other meals.", timing: "Stew Sunday, lasts all week" },
+];
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function buildTabs() {
+  const container = document.getElementById('dayTabs');
+  days.forEach(day => {
+    const btn = document.createElement('button');
+    btn.className = 'day-tab' + (day === activeDay ? ' active' : '');
+    btn.textContent = day.slice(0,3);
+    btn.onclick = () => setDay(day);
+    container.appendChild(btn);
+  });
+  ['Snacks','Shop','Scan','Track','Pantry','Ratings'].forEach(label => {
+    const btn = document.createElement('button');
+    btn.className = 'day-tab';
+    btn.textContent = label;
+    btn.onclick = () => setDay(label);
+    container.appendChild(btn);
+  });
+}
+
+function setDay(day) {
+  activeDay = day;
+  document.querySelectorAll('.day-tab').forEach((btn, i) => {
+    const tabNames = [...days, 'Snacks', 'Shop', 'Scan', 'Track', 'Pantry', 'Ratings'];
+    btn.classList.toggle('active', tabNames[i] === day);
+  });
+  renderContent();
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderContent() {
+  const container = document.getElementById('mainContent');
+  container.innerHTML = '';
+  if (activeDay === 'Snacks') return renderSnacks(container);
+  if (activeDay === 'Shop') return renderShop(container);
+  if (activeDay === 'Pantry') return renderPantry(container);
+  if (activeDay === 'Scan') return renderScan(container);
+  if (activeDay === 'Track') return renderTracker(container);
+  if (activeDay === 'Ratings') return renderRatings(container);
+  const day = meals[activeDay];
+  if (!day) return;
+  ['lunch','dinner'].forEach(mealKey => {
+    const meal = day[mealKey];
+    const ratingKey = activeDay + ':' + mealKey;
+    const currentRating = mealRatings[ratingKey] || null;
+
+    const card = document.createElement('div');
+    card.className = 'meal-card';
+    const isCooked = !!cookedMeals[ratingKey];
+    card.innerHTML = `<div class="meat-badge">🥩 ${meal.meat}${isCooked ? `<span class="cooked-indicator" id="cooked-ind-${ratingKey}">✅ Cooked</span>` : `<span class="cooked-indicator" id="cooked-ind-${ratingKey}" style="display:none">✅ Cooked</span>`}</div>`;
+    card.insertAdjacentHTML('beforeend', `
+      <div class="meal-card-header">
+        <div><div class="meal-type">${meal.type}</div><div class="meal-title">${meal.title}</div></div>
+        <div class="iron-stars">${meal.iron}</div>
+      </div>
+      <div class="meal-meta">
+        <div class="meta-item">⏱ <span>${meal.time}</span></div>
+        <div class="meta-item">👨‍👩‍👧‍👦 <span>${meal.serves}</span></div>
+      </div>
+      <div class="baby-note"><strong>👶 Baby & Toddler:</strong> ${meal.babyNote}</div>
+    `);
+
+    // Rating bar
+    const ratingBar = document.createElement('div');
+    ratingBar.className = 'meal-rating-bar';
+    ratingBar.id = 'ratingbar-' + ratingKey;
+    ratingBar.innerHTML = buildRatingBarHTML(ratingKey, currentRating);
+    card.appendChild(ratingBar);
+
+    const toggleId = `recipe-${activeDay}-${mealKey}`;
+    const toggle = document.createElement('button');
+    toggle.className = 'recipe-toggle';
+    toggle.innerHTML = `<span>View Full Recipe</span><span class="toggle-icon" id="icon-${toggleId}">▼</span>`;
+    toggle.onclick = () => toggleRecipe(toggleId);
+    card.appendChild(toggle);
+    const body = document.createElement('div');
+    body.className = 'recipe-body'; body.id = toggleId;
+    const ingLabel = document.createElement('div'); ingLabel.className = 'section-label'; ingLabel.textContent = 'Ingredients'; body.appendChild(ingLabel);
+    const ingList = document.createElement('ul'); ingList.className = 'ingredients';
+    meal.ingredients.forEach(ing => { const li = document.createElement('li'); li.textContent = ing; ingList.appendChild(li); });
+    body.appendChild(ingList);
+
+    // Nutrition panel
+    const nutKey = activeDay + ':' + mealKey;
+    const nut = nutrition[nutKey];
+    if (nut) {
+      const nutLabel = document.createElement('div'); nutLabel.className = 'section-label'; nutLabel.textContent = 'Nutrition (per adult serve)'; body.appendChild(nutLabel);
+      const ironPct = Math.min(100, Math.round((nut.iron / ironRDI.adult) * 100));
+      const proteinPct = Math.min(100, Math.round((nut.protein / 50) * 100));
+      const nutEl = document.createElement('div');
+      nutEl.innerHTML = `
+        <div class="nutrition-grid">
+          <div class="nutrition-cell"><div class="nutrition-val">${nut.cal}</div><div class="nutrition-label">Calories</div></div>
+          <div class="nutrition-cell highlight"><div class="nutrition-val">${nut.protein}g</div><div class="nutrition-label">Protein</div></div>
+          <div class="nutrition-cell"><div class="nutrition-val">${nut.carbs}g</div><div class="nutrition-label">Carbs</div></div>
+          <div class="nutrition-cell"><div class="nutrition-val">${nut.fat}g</div><div class="nutrition-label">Fat</div></div>
+        </div>
+        <div class="nutrition-section">
+          <div class="nutrition-rdi"><span>🔴 Iron ${nut.iron}mg</span><span style="color:var(--clay)">${ironPct}% daily RDI</span></div>
+          <div class="nutrition-bar"><div class="nutrition-bar-fill iron" style="width:${ironPct}%"></div></div>
+          <div class="nutrition-rdi" style="margin-top:6px"><span>💪 Protein ${nut.protein}g</span><span style="color:var(--sage)">${proteinPct}% of 50g target</span></div>
+          <div class="nutrition-bar"><div class="nutrition-bar-fill protein" style="width:${proteinPct}%"></div></div>
+          <div class="nutrition-rdi" style="margin-top:6px"><span>🌿 Fibre ${nut.fibre}g</span></div>
+        </div>
+        <div class="nutrition-sub">${nut.note}</div>
+      `;
+      body.appendChild(nutEl);
+    }
+
+    const stepsLabel = document.createElement('div'); stepsLabel.className = 'section-label'; stepsLabel.textContent = 'Method'; body.appendChild(stepsLabel);
+    const stepsList = document.createElement('ol'); stepsList.className = 'steps';
+    meal.steps.forEach(step => {
+      const li = document.createElement('li'); li.className = 'step'; li.textContent = step.text;
+      if (step.tip) { const t = document.createElement('div'); t.className = 'step-tip'; t.textContent = '💡 ' + step.tip; li.appendChild(t); }
+      if (step.timer) { const tb = document.createElement('button'); tb.className = 'timer-btn'; tb.innerHTML = `⏱ Start ${step.timer} min timer`; tb.onclick = e => { e.stopPropagation(); startTimer(step.timer * 60, meal.title, tb); }; li.appendChild(tb); }
+      stepsList.appendChild(li);
+    });
+    body.appendChild(stepsList);
+
+    // Cooked button
+    const cookedBar = document.createElement('div');
+    cookedBar.className = 'cooked-bar';
+    const uses = mealFreezerUse[ratingKey] || [];
+    const deductText = uses.length > 0
+      ? uses.map(u => `${u.animal} <strong>${u.cut}</strong> — ${u.qty} pack${u.qty > 1 ? 's' : ''} removed from freezer`).join('<br>')
+      : 'No freezer stock used for this meal.';
+    cookedBar.innerHTML = `
+      <button class="cooked-btn ${isCooked ? 'cooked' : ''}" id="cookedbtn-${ratingKey}" onclick="toggleCooked('${ratingKey}', this)">
+        ${isCooked ? '✅ Cooked!' : '👨‍🍳 Mark as Cooked'}
+      </button>
+      <div class="cooked-deductions ${isCooked ? 'show' : ''}" id="deduct-${ratingKey}">
+        🧊 Freezer updated:<br>${deductText}
+      </div>
+    `;
+    body.appendChild(cookedBar);
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+}
+
+function renderSnacks(container) {
+  container.innerHTML = `<div class="section-title">Weekly Snack Prep</div><div class="week-note"><strong>Batch prep on Sunday</strong> to have snacks ready all week. High iron or protein — suitable for both kids with minor adaptations.</div><div class="snack-grid">${snacks.map(s=>`<div class="snack-card"><div class="snack-name">${s.name}</div><div class="snack-desc">${s.desc}</div><div class="snack-timing">📅 ${s.timing}</div></div>`).join('')}</div>`;
+}
+
+// ─── SHOPPING ─────────────────────────────────────────────────────────────────
+function renderShop(container) {
+  const store = shopData[activeStore];
+  const allItems = store.categories.flatMap(c => c.items);
+  const totalItems = allItems.length;
+  const checkedCount = allItems.filter(item => checkedItems[activeStore + ':' + item.name]).length;
+
+  container.innerHTML = `
+    <div class="shop-header">
+      <div class="shop-progress">
+        <strong>${checkedCount}/${totalItems}</strong> items ticked off
+      </div>
+      <div class="store-toggle">
+        <button class="store-btn ${activeStore==='woolworths'?'active':''}" onclick="switchStore('woolworths')">Woolworths</button>
+        <button class="store-btn ${activeStore==='coles'?'active':''}" onclick="switchStore('coles')">Coles</button>
+      </div>
+    </div>
+    <div class="shop-actions">
+      <button class="shop-action-btn" onclick="uncheckAll()">↺ Reset List</button>
+      <button class="shop-action-btn" onclick="checkAll()">✓ Check All</button>
+    </div>
+    <div class="beef-note"><strong>⚠️ Buy separately:</strong> ${store.beefNote.replace('🐄 Also add: ','')}</div>
+  `;
+
+  store.categories.forEach(cat => {
+    const section = document.createElement('div');
+    section.className = 'shop-category';
+    section.innerHTML = `<div class="shop-cat-header">${cat.name}</div>`;
+    cat.items.forEach(item => {
+      const key = activeStore + ':' + item.name;
+      const inPantry = isInPantry(item.name) && !pantryUsed[item.name];
+      const isChecked = !!checkedItems[key];
+      const div = document.createElement('div');
+      div.className = 'shop-item' + (isChecked ? ' checked' : '') + (inPantry ? ' in-pantry' : '');
+      div.innerHTML = `
+        <div class="shop-checkbox"><span class="shop-checkbox-tick">✓</span></div>
+        <div class="shop-item-info">
+          <div class="shop-item-name">${item.name}</div>
+          <div class="shop-item-qty">${item.qty}</div>
+        </div>
+        ${inPantry ? '<span class="in-pantry-badge">✓ In pantry</span>' : (item.organic ? '<span class="shop-item-organic">🌿 Organic</span>' : '')}
+      `;
+      div.onclick = () => { if (!inPantry) toggleItem(key, div, container); };
+      section.appendChild(div);
+    });
+    container.appendChild(section);
+  });
+
+  // Scanned recipe ingredients section
+  if (scannedIngredients.length > 0) {
+    const scanSection = document.createElement('div');
+    scanSection.className = 'shop-category';
+    scanSection.innerHTML = `<div class="shop-cat-header" style="color:var(--clay);">📷 From Scanned Recipes (${scannedIngredients.length})</div>`;
+    const grouped = {};
+    scannedIngredients.forEach(item => {
+      if (!grouped[item.recipeName]) grouped[item.recipeName] = [];
+      grouped[item.recipeName].push(item);
+    });
+    Object.entries(grouped).forEach(([recipeName, items]) => {
+      const recipeLabel = document.createElement('div');
+      recipeLabel.style.cssText = 'font-size:11px;font-weight:700;color:var(--sage);margin:8px 0 4px;text-transform:uppercase;letter-spacing:0.5px;';
+      recipeLabel.textContent = recipeName;
+      scanSection.appendChild(recipeLabel);
+      items.forEach(item => {
+        const key = 'scan:' + item.id;
+        const isChecked = !!checkedItems[key];
+        const div = document.createElement('div');
+        div.className = 'shop-item' + (isChecked ? ' checked' : '');
+        div.innerHTML = `
+          <div class="shop-checkbox"><span class="shop-checkbox-tick">✓</span></div>
+          <div class="shop-item-info">
+            <div class="shop-item-name">${item.ingredient}</div>
+            <div class="shop-item-qty">Added ${item.addedAt}</div>
+          </div>
+        `;
+        div.onclick = () => toggleItem(key, div, container);
+        scanSection.appendChild(div);
+      });
+    });
+    container.appendChild(scanSection);
+  }
+}
+
+function toggleItem(key, el, container) {
+  try { localStorage.setItem('checkedItems', JSON.stringify(checkedItems)); } catch(e) {}
+  el.classList.toggle('checked', checkedItems[key]);
+  // Update progress counter
+  const store = shopData[activeStore];
+  const allItems = store.categories.flatMap(c => c.items);
+  const total = allItems.length;
+  const checked = allItems.filter(i => checkedItems[activeStore + ':' + i.name]).length;
+  const prog = container.querySelector('.shop-progress');
+  if (prog) prog.innerHTML = `<strong>${checked}/${total}</strong> items ticked off`;
+}
+
+function switchStore(store) {
+  activeStore = store;
+  renderContent();
+}
+
+function uncheckAll() {
+  const store = shopData[activeStore];
+  store.categories.flatMap(c => c.items).forEach(item => {
+    delete checkedItems[activeStore + ':' + item.name];
+  });
+  try { localStorage.setItem('checkedItems', JSON.stringify(checkedItems)); } catch(e) {}
+  renderContent();
+}
+
+function checkAll() {
+  const store = shopData[activeStore];
+  store.categories.flatMap(c => c.items).forEach(item => {
+    checkedItems[activeStore + ':' + item.name] = true;
+  });
+  try { localStorage.setItem('checkedItems', JSON.stringify(checkedItems)); } catch(e) {}
+  renderContent();
+}
+
+// ─── RECIPE TOGGLE ────────────────────────────────────────────────────────────
+function toggleRecipe(id) {
+  const body = document.getElementById(id);
+  const icon = document.getElementById('icon-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  icon.classList.toggle('open', !isOpen);
+  icon.closest('.recipe-toggle').querySelector('span:first-child').textContent = isOpen ? 'View Full Recipe' : 'Hide Recipe';
+}
+
+// ─── TIMER ────────────────────────────────────────────────────────────────────
+function startTimer(seconds, label, btn) {
+  if (timerInterval) clearInterval(timerInterval);
+  timerSeconds = seconds;
+  document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('running'));
+  btn.classList.add('running');
+  document.getElementById('ftMeal').textContent = label;
+  document.getElementById('floatingTimer').classList.add('show');
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerDisplay();
+    if (timerSeconds <= 0) { clearInterval(timerInterval); document.getElementById('ftTime').textContent = '✓ Done!'; btn.classList.remove('running'); btn.textContent = '✓ Done'; }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
+  const s = (timerSeconds%60).toString().padStart(2,'0');
+  document.getElementById('ftTime').textContent = `${m}:${s}`;
+}
+function stopTimer() {
+  clearInterval(timerInterval); timerInterval = null;
+  document.getElementById('floatingTimer').classList.remove('show');
+  document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('running'));
+}
+
+// ─── FREEZER MODAL ────────────────────────────────────────────────────────────
+function openFreezer() {
+  // Base inventory
+  const freezer = {
+    '🐑 Lamb': [
+      { cut: 'Forequarter', qty: 4 },
+      { cut: 'Cutlets', qty: 4 },
+      { cut: 'Loin Chops', qty: 1 },
+      { cut: 'Riblets', qty: 2 },
+      { cut: 'Leg Roast', qty: 0 },
+      { cut: 'Neck/Bones', qty: 0 },
+    ],
+    '🍗 Chicken': [
+      { cut: 'Breast', qty: 2 },
+      { cut: 'Thighs', qty: 2 },
+      { cut: 'Strips', qty: 3 },
+      { cut: 'Whole Chicken', qty: 1 },
+    ],
+    '🐷 Pork': [
+      { cut: 'Medallions', qty: 2 },
+      { cut: 'Roast', qty: 1 },
+      { cut: 'Spare Ribs', qty: 2 },
+      { cut: 'Chops', qty: 0 },
+      { cut: 'Mince', qty: 0 },
+      { cut: 'Sausages', qty: 0 },
+    ],
+    '🐄 Beef': [
+      { cut: 'Mince 1kg', qty: 0, toBuy: true },
+      { cut: 'Chuck Roast', qty: 0, toBuy: true },
+    ]
+  };
+
+  // Apply deductions from cooked meals
+  const deductions = {};
+  Object.entries(cookedMeals).forEach(([key, cooked]) => {
+    if (!cooked) return;
+    const uses = mealFreezerUse[key] || [];
+    uses.forEach(u => {
+      deductions[u.cut] = (deductions[u.cut] || 0) + u.qty;
+    });
+  });
+
+  // Apply deductions
+  Object.values(freezer).flat().forEach(item => {
+    if (deductions[item.cut]) {
+      item.qty = Math.max(0, item.qty - deductions[item.cut]);
+      item.deducted = deductions[item.cut];
+    }
+  });
+
+  const cookedCount = Object.values(cookedMeals).filter(Boolean).length;
+  const sub = document.getElementById('freezerModalSub');
+  if (sub) sub.textContent = `${cookedCount} meal${cookedCount !== 1 ? 's' : ''} cooked this week · Stock updated automatically`;
+
+  const grid = document.getElementById('freezerGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  Object.entries(freezer).forEach(([group, items]) => {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'freezer-group';
+    groupEl.innerHTML = `<h3>${group}</h3>`;
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'freezer-item';
+      let badge;
+      if (item.toBuy) {
+        badge = `<span class="freezer-count" style="background:#FFF3E0;color:#8B4513">Buy</span>`;
+      } else if (item.qty === 0) {
+        badge = `<span class="freezer-count" style="background:#FFF0EE;color:#C0392B">Used</span>`;
+      } else {
+        const style = item.deducted ? 'background:#FFF8F0;color:var(--clay)' : '';
+        badge = `<span class="freezer-count" style="${style}">x${item.qty}${item.deducted ? ' ↓' : ''}</span>`;
+      }
+      row.innerHTML = `${item.cut} ${badge}`;
+      groupEl.appendChild(row);
+    });
+    grid.appendChild(groupEl);
+  });
+
+  document.getElementById('freezerModal').classList.add('show');
+}
+function closeFreezer() { document.getElementById('freezerModal').classList.remove('show'); }
+function closeFreezerOutside(e) { if (e.target === document.getElementById('freezerModal')) closeFreezer(); }
+
+// ─── PANTRY DATA (from photo scan) ───────────────────────────────────────────
+const pantryItems = {
+  "🥫 Tins & Cans": [
+    { name: "Chickpeas", note: "Edgell tin + dry container", icon: "🫘", shoppingMatch: ["chickpeas"] },
+    { name: "Diced Tomatoes", note: "Coles Organic x2", icon: "🍅", shoppingMatch: ["diced tomatoes"] },
+    { name: "Whole Peeled Tomatoes", note: "Coles Organic", icon: "🍅", shoppingMatch: [] },
+    { name: "Brown Lentils", note: "Edgell tin", icon: "🫘", shoppingMatch: ["red lentils"] },
+    { name: "Four Bean Mix", note: "Edgell x2", icon: "🫘", shoppingMatch: [] },
+    { name: "Coconut Cream", note: "Ayam", icon: "🥥", shoppingMatch: [] },
+    { name: "Coconut Milk", note: "Honest to Goodness Organic", icon: "🥥", shoppingMatch: [] },
+    { name: "Corn Kernels", note: "Edgell x2", icon: "🌽", shoppingMatch: ["frozen corn"] },
+    { name: "Baby Corn Spears", note: "Edgell", icon: "🌽", shoppingMatch: [] },
+    { name: "Campbell's Condensed Cream of Chicken", note: "x2", icon: "🍲", shoppingMatch: ["chicken stock","bone broth","stock"] },
+    { name: "OXO Chicken Stock Cubes", note: "x2 boxes", icon: "🍲", shoppingMatch: ["chicken stock","bone broth","stock"] },
+    { name: "Sardines", note: "The Stock Merchant", icon: "🐟", shoppingMatch: [] },
+    { name: "Mandarin Segments", note: "Coles x3", icon: "🍊", shoppingMatch: [] },
+  ],
+  "🌾 Dry Goods & Grains": [
+    { name: "Chickpeas (dry)", note: "Labelled container", icon: "🫘", shoppingMatch: ["chickpeas"] },
+    { name: "Cannellini Beans (dry)", note: "Labelled container", icon: "🫘", shoppingMatch: [] },
+    { name: "Dessicated Coconut", note: "Labelled container", icon: "🥥", shoppingMatch: [] },
+    { name: "Chia Seeds", note: "Organic, large bag", icon: "🌱", shoppingMatch: ["chia seeds"] },
+    { name: "Spelt Flour", note: "Labelled container", icon: "🌾", shoppingMatch: ["flour","wholemeal flour"] },
+    { name: "Sorghum Spirals", note: "Ceres Organics GF", icon: "🍝", shoppingMatch: ["pasta"] },
+    { name: "Quinoa Spirals", note: "Ceres Organics GF", icon: "🍝", shoppingMatch: ["pasta"] },
+    { name: "San Remo Pulse Pasta", note: "Peas, lentils, chickpeas", icon: "🍝", shoppingMatch: ["pasta"] },
+    { name: "Sunflower Seeds", note: "Partial bag", icon: "🌻", shoppingMatch: [] },
+    { name: "Organic Dried Apricots", note: "Honest to Goodness 500g", icon: "🍑", shoppingMatch: [] },
+  ],
+  "🧴 Sauces & Condiments": [
+    { name: "Worcestershire Sauce", note: "Oldbrooks", icon: "🍶", shoppingMatch: ["worcestershire"] },
+    { name: "Tamari Soy Sauce", note: "PureHarvest Organic GF", icon: "🍶", shoppingMatch: [] },
+    { name: "Balsamic Vinegar", note: "Aceto Balsamico", icon: "🍾", shoppingMatch: [] },
+    { name: "Sriracha", note: "Flying Goose", icon: "🌶️", shoppingMatch: [] },
+    { name: "Yellow Curry Paste", note: "Valcom / Ayam x2", icon: "🍛", shoppingMatch: [] },
+    { name: "Basil Pesto", note: "Ceres Organics Vegan x2", icon: "🌿", shoppingMatch: [] },
+    { name: "Apple Sauce", note: "Three Threes x2", icon: "🍎", shoppingMatch: [] },
+    { name: "Dijon Mustard", note: "Masterfoods", icon: "🫙", shoppingMatch: [] },
+    { name: "Pizza Sauce", note: "Leggo's 400g", icon: "🍕", shoppingMatch: [] },
+    { name: "Chang's Crispy Noodle Dressing", note: "GF 280ml", icon: "🥗", shoppingMatch: [] },
+    { name: "Brown Rice Syrup", note: "PureHarvest Organic", icon: "🍯", shoppingMatch: [] },
+    { name: "Chilli Chutney", note: "Termite brand", icon: "🌶️", shoppingMatch: [] },
+    { name: "Crispy Chili", note: "Maesri + Laocan x2", icon: "🌶️", shoppingMatch: [] },
+    { name: "White Wine Vinegar", note: "Moro", icon: "🍾", shoppingMatch: [] },
+  ],
+  "🌿 Spices & Seasonings": [
+    { name: "Cumin Ground", note: "Hoyts — ✅ on shopping list", icon: "🫙", shoppingMatch: ["cumin"] },
+    { name: "Dried Oregano", note: "Masterfoods — ✅ on shopping list", icon: "🫙", shoppingMatch: ["oregano"] },
+    { name: "Cinnamon Ground", note: "Masterfoods — ✅ on shopping list", icon: "🫙", shoppingMatch: ["cinnamon"] },
+    { name: "Turmeric Ground", note: "Nutra Organics — ✅ on shopping list", icon: "🫙", shoppingMatch: ["turmeric"] },
+    { name: "Smoked Paprika", note: "Masterfoods x2", icon: "🫙", shoppingMatch: ["paprika"] },
+    { name: "Coriander (ground + leaves)", note: "Masterfoods x2", icon: "🫙", shoppingMatch: [] },
+    { name: "Fennel Seeds", note: "Masterfoods", icon: "🫙", shoppingMatch: [] },
+    { name: "Thyme", note: "Planet Organic", icon: "🫙", shoppingMatch: ["thyme"] },
+    { name: "Chilli Ground", note: "Masterfoods", icon: "🫙", shoppingMatch: [] },
+    { name: "Chinese Five Spice", note: "Masterfoods x2", icon: "🫙", shoppingMatch: [] },
+    { name: "Garam Masala", note: "Masterfoods", icon: "🫙", shoppingMatch: [] },
+    { name: "Curry Powder", note: "Clive of India x2", icon: "🫙", shoppingMatch: [] },
+    { name: "Rosemary", note: "Masterfoods", icon: "🫙", shoppingMatch: [] },
+    { name: "Italian Herb Blend", note: "Masterfoods", icon: "🫙", shoppingMatch: [] },
+    { name: "Onion Powder", note: "Masterfoods", icon: "🫙", shoppingMatch: [] },
+    { name: "Sesame Seeds", note: "Hoyts", icon: "🫙", shoppingMatch: [] },
+    { name: "Minced Garlic", note: "Masterfoods jar", icon: "🫙", shoppingMatch: ["garlic"] },
+    { name: "Nutmeg", note: "Planet Organic", icon: "🫙", shoppingMatch: [] },
+    { name: "Liquid Smoke", note: "Colgin", icon: "🫙", shoppingMatch: [] },
+    { name: "La Grille Montreal Steak", note: "Club House", icon: "🫙", shoppingMatch: [] },
+    { name: "Korean BBQ Seasoning", note: "No Nasties", icon: "🫙", shoppingMatch: [] },
+  ],
+  "🥛 Other": [
+    { name: "Oat Milk", note: "PureHarvest Coco Quench x2", icon: "🥛", shoppingMatch: [] },
+    { name: "Instant Dried Yeast", note: "Lowan Whole Foods", icon: "🍞", shoppingMatch: [] },
+    { name: "Australian Gelatin", note: "Nutra Organics", icon: "🫙", shoppingMatch: [] },
+  ]
+};
+
+// Build a flat set of shopping-list keywords that are in pantry
+const pantryMatches = new Set();
+Object.values(pantryItems).forEach(items => {
+  items.forEach(item => {
+    item.shoppingMatch.forEach(m => pantryMatches.add(m.toLowerCase()));
+  });
+});
+
+function isInPantry(itemName) {
+  const lower = itemName.toLowerCase();
+  for (const match of pantryMatches) {
+    if (lower.includes(match)) return true;
+  }
+  return false;
+}
+
+// ─── PANTRY RENDER ────────────────────────────────────────────────────────────
+let pantryUsed = JSON.parse(localStorage.getItem('pantryUsed') || '{}');
+
+function renderPantry(container) {
+  const totalItems = Object.values(pantryItems).flat().length;
+  const usedCount = Object.values(pantryUsed).filter(Boolean).length;
+
+  container.innerHTML = `
+    <div class="section-title">🏠 Pantry Inventory</div>
+    <div class="pantry-note">Scanned from your pantry photos · <strong>${totalItems} items</strong> detected · Tap "Mark Used" as you cook through the week · Matched items are greyed out on the shopping list automatically.</div>
+    <input class="pantry-search" id="pantrySearch" placeholder="🔍 Search pantry..." oninput="filterPantry(this.value)">
+    <div id="pantryList"></div>
+  `;
+
+  renderPantryList('');
+}
+
+function renderPantryList(filter) {
+  const list = document.getElementById('pantryList');
+  if (!list) return;
+  list.innerHTML = '';
+  const lowerFilter = filter.toLowerCase();
+
+  Object.entries(pantryItems).forEach(([cat, items]) => {
+    const filtered = filter ? items.filter(i => i.name.toLowerCase().includes(lowerFilter) || i.note.toLowerCase().includes(lowerFilter)) : items;
+    if (filtered.length === 0) return;
+
+    const catHeader = document.createElement('div');
+    catHeader.className = 'pantry-cat-header';
+    catHeader.textContent = cat;
+    list.appendChild(catHeader);
+
+    filtered.forEach(item => {
+      const key = item.name;
+      const isUsed = !!pantryUsed[key];
+      const row = document.createElement('div');
+      row.className = 'pantry-item';
+      row.innerHTML = `
+        <div class="pantry-item-left">
+          <span class="pantry-item-icon">${item.icon}</span>
+          <div>
+            <div class="pantry-item-name" style="${isUsed ? 'text-decoration:line-through;color:var(--light)' : ''}">${item.name}</div>
+            <div class="pantry-item-note">${item.note}</div>
+          </div>
+        </div>
+        <button class="pantry-used-btn ${isUsed ? 'used' : ''}" onclick="togglePantryUsed('${key.replace(/'/g,"\\'")}', this)">
+          ${isUsed ? '✓ Used up' : 'Mark Used'}
+        </button>
+      `;
+      list.appendChild(row);
+    });
+  });
+}
+
+function filterPantry(val) { renderPantryList(val); }
+
+function togglePantryUsed(key, btn) {
+  pantryUsed[key] = !pantryUsed[key];
+  try { localStorage.setItem('pantryUsed', JSON.stringify(pantryUsed)); } catch(e) {}
+  btn.classList.toggle('used', pantryUsed[key]);
+  btn.textContent = pantryUsed[key] ? '✓ Used up' : 'Mark Used';
+  const nameEl = btn.closest('.pantry-item').querySelector('.pantry-item-name');
+  nameEl.style.textDecoration = pantryUsed[key] ? 'line-through' : '';
+  nameEl.style.color = pantryUsed[key] ? 'var(--light)' : '';
+}
+
+// ─── RATINGS ──────────────────────────────────────────────────────────────────
+let mealRatings = JSON.parse(localStorage.getItem('mealRatings') || '{}');
+
+function buildRatingBarHTML(ratingKey, current) {
+  const liked = current === 'like';
+  const disliked = current === 'dislike';
+  return `
+    <span class="rating-label">${current ? (liked ? '👍 Rated: Love it!' : '👎 Rated: Not for us') : 'Rate this meal'}</span>
+    <div class="rating-btns">
+      <button class="rating-btn ${liked ? 'liked' : ''}" onclick="rateMeal('${ratingKey}','like',this)" title="Love it">
+        <span class="btn-emoji">👍</span>${liked ? 'Loved it' : 'Like'}
+      </button>
+      <button class="rating-btn ${disliked ? 'disliked' : ''}" onclick="rateMeal('${ratingKey}','dislike',this)" title="Not for us">
+        <span class="btn-emoji">👎</span>${disliked ? 'Not for us' : 'Dislike'}
+      </button>
+    </div>
+  `;
+}
+
+function rateMeal(ratingKey, rating, btn) {
+  const prev = mealRatings[ratingKey];
+  // Toggle off if clicking same rating
+  if (prev === rating) {
+    delete mealRatings[ratingKey];
+  } else {
+    mealRatings[ratingKey] = rating;
+  }
+  try { localStorage.setItem('mealRatings', JSON.stringify(mealRatings)); } catch(e) {}
+
+  // Animate the button
+  btn.classList.add('pop');
+  setTimeout(() => btn.classList.remove('pop'), 320);
+
+  // Re-render the rating bar in place
+  const bar = document.getElementById('ratingbar-' + ratingKey);
+  if (bar) bar.innerHTML = buildRatingBarHTML(ratingKey, mealRatings[ratingKey] || null);
+}
+
+function renderRatings(container) {
+  container.innerHTML = `<div class="section-title">Meal Ratings</div>`;
+
+  const liked = [];
+  const disliked = [];
+  const unrated = [];
+
+  days.forEach(day => {
+    ['lunch','dinner'].forEach(mealKey => {
+      const key = day + ':' + mealKey;
+      const meal = meals[day]?.[mealKey];
+      if (!meal) return;
+      const entry = { key, day, mealKey, title: meal.title, type: meal.type };
+      const rating = mealRatings[key];
+      if (rating === 'like') liked.push(entry);
+      else if (rating === 'dislike') disliked.push(entry);
+      else unrated.push(entry);
+    });
+  });
+
+  if (liked.length === 0 && disliked.length === 0) {
+    container.insertAdjacentHTML('beforeend', `
+      <div class="ratings-empty">
+        <div class="empty-icon">🍽️</div>
+        <div>No ratings yet — cook a meal and rate it using the 👍 👎 buttons on each recipe card!</div>
+      </div>
+    `);
+    return;
+  }
+
+  const note = document.createElement('div');
+  note.className = 'week-note';
+  note.innerHTML = `Your ratings are saved and will be used to refine next week's meal plan. <strong>Liked meals</strong> get repeated; <strong>disliked meals</strong> get swapped out.`;
+  container.appendChild(note);
+
+  const grid = document.createElement('div');
+  grid.className = 'ratings-summary';
+
+  if (liked.length > 0) {
+    const h = document.createElement('div'); h.className = 'ratings-section-header'; h.textContent = `👍 Loved (${liked.length})`;
+    grid.appendChild(h);
+    liked.forEach(e => grid.appendChild(buildRatingRow(e, 'like')));
+  }
+  if (disliked.length > 0) {
+    const h = document.createElement('div'); h.className = 'ratings-section-header'; h.textContent = `👎 Not for us (${disliked.length})`;
+    grid.appendChild(h);
+    disliked.forEach(e => grid.appendChild(buildRatingRow(e, 'dislike')));
+  }
+  if (unrated.length > 0) {
+    const h = document.createElement('div'); h.className = 'ratings-section-header'; h.textContent = `⬜ Not yet rated (${unrated.length})`;
+    grid.appendChild(h);
+    unrated.forEach(e => grid.appendChild(buildRatingRow(e, null)));
+  }
+
+  container.appendChild(grid);
+}
+
+function buildRatingRow(entry, rating) {
+  const row = document.createElement('div');
+  row.className = 'rating-row';
+  const emoji = rating === 'like' ? '👍' : rating === 'dislike' ? '👎' : '⬜';
+  const badgeClass = rating === 'like' ? 'badge-liked' : rating === 'dislike' ? 'badge-disliked' : '';
+  const badgeText = rating === 'like' ? 'Loved it' : rating === 'dislike' ? 'Not for us' : 'Unrated';
+  row.innerHTML = `
+    <div class="rating-row-emoji">${emoji}</div>
+    <div class="rating-row-info">
+      <div class="rating-row-meal">${entry.title}</div>
+      <div class="rating-row-day">${entry.day} · ${entry.type}</div>
+    </div>
+    ${rating ? `<span class="rating-row-badge ${badgeClass}">${badgeText}</span>` : ''}
+  `;
+  // Tap to jump to that day
+  row.style.cursor = 'pointer';
+  row.onclick = () => setDay(entry.day);
+  return row;
+}
+
+// ─── RECIPE SCANNER ───────────────────────────────────────────────────────────
+let scannedIngredients = JSON.parse(localStorage.getItem('scannedIngredients') || '[]');
+// Each entry: { id, recipeName, ingredient, addedAt }
+
+let scanState = {
+  imageBase64: null,
+  imageMimeType: null,
+  pendingIngredients: [],  // { text, checked }
+  pendingRecipeName: '',
+  loading: false
+};
+
+function getApiKey() {
+  return localStorage.getItem('geminiApiKey') || '';
+}
+
+function saveApiKey(key) {
+  localStorage.setItem('geminiApiKey', key.trim());
+}
+
+function renderScan(container) {
+  const apiKey = getApiKey();
+  container.innerHTML = `<div class="section-title">📷 Recipe Scanner</div>`;
+
+  // API key section
+  if (!apiKey) {
+    container.insertAdjacentHTML('beforeend', `
+      <div class="scan-setup">
+        <h3>One-time setup — it's free!</h3>
+        <p>This uses Google Gemini's free API to read recipe photos — no credit card needed, up to 1,500 scans per day free.</p>
+        <p style="margin-top:8px;">1. Go to <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--sage);font-weight:600;">aistudio.google.com/apikey</a><br>2. Sign in with Google → click <strong>Create API Key</strong><br>3. Copy and paste it below</p>
+        <input class="api-input" id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" style="margin-top:14px;">
+        <button class="api-save-btn" onclick="handleSaveKey()">Save API Key</button>
+        <a class="api-link" href="https://aistudio.google.com/apikey" target="_blank">Get your free Gemini API key →</a>
+      </div>
+    `);
+  } else {
+    container.insertAdjacentHTML('beforeend', `
+      <div class="api-set-badge">✓ Gemini API key set <span class="api-reset-link" onclick="handleResetKey()">Change</span></div>
+    `);
+    renderScanUploader(container);
+  }
+
+  // Scanned ingredients list
+  if (scannedIngredients.length > 0) {
+    renderScannedList(container);
+  }
+}
+
+function handleSaveKey() {
+  const val = document.getElementById('apiKeyInput')?.value?.trim();
+  if (!val || val.length < 20) {
+    alert('Please enter a valid Gemini API key');
+    return;
+  }
+  saveApiKey(val);
+  renderContent();
+}
+
+function handleResetKey() {
+  if (confirm('Remove saved API key?')) {
+    localStorage.removeItem('geminiApiKey');
+    renderContent();
+  }
+}
+
+function renderScanUploader(container) {
+  const uploadArea = document.createElement('div');
+  uploadArea.innerHTML = `
+    <div class="scan-drop-zone" id="scanDropZone">
+      <input type="file" id="scanFileInput" accept="image/*" capture="environment">
+      <div class="scan-drop-icon">📸</div>
+      <div class="scan-drop-title">Take a photo or upload</div>
+      <div class="scan-drop-sub">Point your camera at a recipe or ingredient list</div>
+    </div>
+    <img class="scan-preview" id="scanPreview">
+    <button class="scan-btn" id="scanBtn" disabled onclick="runScan()">
+      <span class="scan-spinner" id="scanSpinner"></span>
+      <span id="scanBtnText">📷 Scan Recipe</span>
+    </button>
+    <div id="scanResultArea"></div>
+  `;
+  container.appendChild(uploadArea);
+
+  // Wire up file input
+  const fileInput = document.getElementById('scanFileInput');
+  fileInput.addEventListener('change', e => handleFileSelect(e.target.files[0]));
+
+  // Drag and drop
+  const dropZone = document.getElementById('scanDropZone');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); handleFileSelect(e.dataTransfer.files[0]); });
+}
+
+function handleFileSelect(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    const base64 = dataUrl.split(',')[1];
+    scanState.imageBase64 = base64;
+    scanState.imageMimeType = file.type;
+    // Show preview
+    const preview = document.getElementById('scanPreview');
+    if (preview) { preview.src = dataUrl; preview.style.display = 'block'; }
+    // Enable scan button
+    const btn = document.getElementById('scanBtn');
+    if (btn) btn.disabled = false;
+    // Clear previous results
+    const resultArea = document.getElementById('scanResultArea');
+    if (resultArea) resultArea.innerHTML = '';
+    scanState.pendingIngredients = [];
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runScan() {
+  if (!scanState.imageBase64) return;
+  const apiKey = getApiKey();
+  if (!apiKey) { alert('No API key saved. Please add your key first.'); return; }
+
+  const btn = document.getElementById('scanBtn');
+  const spinner = document.getElementById('scanSpinner');
+  const btnText = document.getElementById('scanBtnText');
+  const resultArea = document.getElementById('scanResultArea');
+
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  btnText.textContent = 'Scanning…';
+  resultArea.innerHTML = '';
+
+  try {
+    const prompt = `You are a recipe ingredient extractor. Look at this image and extract:
+1. The recipe name (if visible)
+2. Every ingredient listed
+
+Respond ONLY with valid JSON in this exact format, no other text:
+{
+  "recipeName": "Recipe name here or Unknown Recipe",
+  "ingredients": [
+    "2 cups plain flour",
+    "3 eggs",
+    "1 tbsp olive oil"
+  ]
+}
+
+If this is not a recipe or ingredient list, return:
+{"recipeName": "Not a recipe", "ingredients": []}`;
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { inline_data: { mime_type: scanState.imageMimeType, data: scanState.imageBase64 } },
+              { text: prompt }
+            ]
+          }],
+          generationConfig: { temperature: 0.1, maxOutputTokens: 1024 }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || `API error ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!rawText) throw new Error('No response from Gemini — try again');
+
+    let parsed;
+    try {
+      const cleaned = rawText.replace(/```json|```/g, '').trim();
+      parsed = JSON.parse(cleaned);
+    } catch {
+      throw new Error('Could not parse response — try a clearer photo');
+    }
+
+    if (!parsed.ingredients || parsed.ingredients.length === 0) {
+      resultArea.innerHTML = `<div class="scan-error">No ingredients found — try a clearer photo of the recipe ingredients list.</div>`;
+      return;
+    }
+
+    scanState.pendingIngredients = parsed.ingredients.map(text => ({ text, checked: true }));
+    scanState.pendingRecipeName = parsed.recipeName || 'Scanned Recipe';
+
+    renderScanResult(resultArea);
+
+  } catch (err) {
+    resultArea.innerHTML = `<div class="scan-error">⚠️ ${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.textContent = '📷 Scan Again';
+  }
+}
+
+function renderScanResult(container) {
+  container.innerHTML = '';
+  const result = document.createElement('div');
+  result.className = 'scan-result';
+  result.innerHTML = `
+    <div class="scan-result-title">${scanState.pendingRecipeName}</div>
+    <div class="scan-result-sub">${scanState.pendingIngredients.length} ingredients found — uncheck any you don't need</div>
+    <div id="scanIngList">
+      ${scanState.pendingIngredients.map((ing, i) => `
+        <div class="scan-ing-item">
+          <div class="scan-ing-check ${ing.checked ? 'on' : ''}" onclick="toggleScanIng(${i}, this)"></div>
+          <span class="scan-ing-text">${ing.text}</span>
+        </div>
+      `).join('')}
+    </div>
+    <button class="scan-add-btn" onclick="addScannedToList()">➕ Add checked items to shopping list</button>
+  `;
+  container.appendChild(result);
+}
+
+function toggleScanIng(index, el) {
+  scanState.pendingIngredients[index].checked = !scanState.pendingIngredients[index].checked;
+  el.classList.toggle('on', scanState.pendingIngredients[index].checked);
+}
+
+function addScannedToList() {
+  const toAdd = scanState.pendingIngredients.filter(i => i.checked);
+  if (toAdd.length === 0) { alert('No ingredients selected'); return; }
+
+  const newItems = toAdd.map(i => ({
+    id: Date.now() + Math.random(),
+    recipeName: scanState.pendingRecipeName,
+    ingredient: i.text,
+    addedAt: new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })
+  }));
+
+  scannedIngredients = [...scannedIngredients, ...newItems];
+  try { localStorage.setItem('scannedIngredients', JSON.stringify(scannedIngredients)); } catch(e) {}
+
+  // Clear pending
+  scanState.pendingIngredients = [];
+  scanState.imageBase64 = null;
+
+  // Refresh
+  renderContent();
+
+  // Scroll to list
+  setTimeout(() => {
+    const el = document.getElementById('scannedListSection');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+function removeScannedItem(id) {
+  scannedIngredients = scannedIngredients.filter(i => i.id !== id);
+  try { localStorage.setItem('scannedIngredients', JSON.stringify(scannedIngredients)); } catch(e) {}
+  const el = document.getElementById(`scan-item-${id}`);
+  if (el) el.remove();
+  // Update count header
+  const header = document.querySelector('.scan-added-header');
+  if (header) header.textContent = `📋 Scanned Recipe Ingredients (${scannedIngredients.length})`;
+  if (scannedIngredients.length === 0) {
+    const section = document.getElementById('scannedListSection');
+    if (section) section.remove();
+  }
+}
+
+function clearAllScanned() {
+  if (!confirm('Remove all scanned ingredients?')) return;
+  scannedIngredients = [];
+  try { localStorage.setItem('scannedIngredients', JSON.stringify(scannedIngredients)); } catch(e) {}
+  renderContent();
+}
+
+function renderScannedList(container) {
+  const section = document.createElement('div');
+  section.id = 'scannedListSection';
+  section.className = 'scan-added-list';
+
+  // Group by recipe name
+  const grouped = {};
+  scannedIngredients.forEach(item => {
+    if (!grouped[item.recipeName]) grouped[item.recipeName] = [];
+    grouped[item.recipeName].push(item);
+  });
+
+  section.innerHTML = `
+    <div class="scan-added-header" style="display:flex;align-items:center;justify-content:space-between;">
+      <span>📋 Scanned Ingredients (${scannedIngredients.length})</span>
+      <button onclick="clearAllScanned()" style="background:none;border:none;font-size:11px;color:var(--light);cursor:pointer;text-decoration:underline;font-family:'DM Sans',sans-serif;">Clear all</button>
+    </div>
+  `;
+
+  Object.entries(grouped).forEach(([recipeName, items]) => {
+    const groupEl = document.createElement('div');
+    groupEl.style.marginBottom = '12px';
+    groupEl.innerHTML = `<div style="font-size:11px;font-weight:700;color:var(--sage);margin:10px 0 6px;text-transform:uppercase;letter-spacing:0.5px;">${recipeName}</div>`;
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'scan-added-item';
+      row.id = `scan-item-${item.id}`;
+      row.innerHTML = `
+        <span>${item.ingredient}</span>
+        <button class="scan-added-remove" onclick="removeScannedItem(${item.id})" title="Remove">✕</button>
+      `;
+      groupEl.appendChild(row);
+    });
+    section.appendChild(groupEl);
+  });
+
+  container.appendChild(section);
+}
+
+// ─── MACRO TRACKER ────────────────────────────────────────────────────────────
+let trackerLog = JSON.parse(localStorage.getItem('trackerLog') || '{}');
+// Structure: { 'YYYY-MM-DD': [ { id, name, icon, cal, protein, carbs, fat, iron, fibre, time, source } ] }
+let trackerDate = todayKey();
+let logOption = null;
+let logImageBase64 = null;
+let logImageMime = null;
+
+function todayKey() {
+  return new Date().toISOString().slice(0,10);
+}
+
+function friendlyDate(key) {
+  const d = new Date(key + 'T12:00:00');
+  const today = todayKey();
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yKey = yesterday.toISOString().slice(0,10);
+  if (key === today) return 'Today';
+  if (key === yKey) return 'Yesterday';
+  return d.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short' });
+}
+
+function saveTrackerLog() {
+  try { localStorage.setItem('trackerLog', JSON.stringify(trackerLog)); } catch(e) {}
+}
+
+function getDayEntries(key) {
+  return trackerLog[key] || [];
+}
+
+function getDayTotals(key) {
+  const entries = getDayEntries(key);
+  return entries.reduce((acc, e) => ({
+    cal:     acc.cal     + (e.cal     || 0),
+    protein: acc.protein + (e.protein || 0),
+    carbs:   acc.carbs   + (e.carbs   || 0),
+    fat:     acc.fat     + (e.fat     || 0),
+    iron:    acc.iron    + (e.iron    || 0),
+    fibre:   acc.fibre   + (e.fibre   || 0),
+  }), { cal:0, protein:0, carbs:0, fat:0, iron:0, fibre:0 });
+}
+
+function renderTracker(container) {
+  const totals = getDayTotals(trackerDate);
+  const entries = getDayEntries(trackerDate);
+  const ironPct = Math.min(100, Math.round((totals.iron / ironRDI.adult) * 100));
+
+  // Date navigation
+  const dateNav = document.createElement('div');
+  dateNav.className = 'tracker-date-nav';
+  const prevDay = new Date(trackerDate + 'T12:00:00');
+  prevDay.setDate(prevDay.getDate() - 1);
+  const nextDay = new Date(trackerDate + 'T12:00:00');
+  nextDay.setDate(nextDay.getDate() + 1);
+  const nextKey = nextDay.toISOString().slice(0,10);
+  const isToday = trackerDate === todayKey();
+  dateNav.innerHTML = `
+    <button class="tracker-date-btn" onclick="changeTrackerDate('${prevDay.toISOString().slice(0,10)}')">‹</button>
+    <div>
+      <div class="tracker-date-label">${friendlyDate(trackerDate)}</div>
+      <div class="tracker-date-sub">${new Date(trackerDate+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}</div>
+    </div>
+    <button class="tracker-date-btn" onclick="changeTrackerDate('${nextKey}')" ${isToday?'style="opacity:0.3;pointer-events:none"':''}>›</button>
+  `;
+  container.appendChild(dateNav);
+
+  // Summary card
+  const summary = document.createElement('div');
+  summary.className = 'tracker-summary';
+  summary.innerHTML = `
+    <div class="tracker-summary-title">Anton · Daily Totals</div>
+    <div class="tracker-macros">
+      <div class="tracker-macro-cell cal"><div class="tracker-macro-val">${Math.round(totals.cal)}</div><div class="tracker-macro-label">Calories</div></div>
+      <div class="tracker-macro-cell"><div class="tracker-macro-val">${Math.round(totals.protein)}g</div><div class="tracker-macro-label">Protein</div></div>
+      <div class="tracker-macro-cell"><div class="tracker-macro-val">${Math.round(totals.carbs)}g</div><div class="tracker-macro-label">Carbs</div></div>
+    </div>
+    <div class="tracker-macros" style="margin-top:-4px">
+      <div class="tracker-macro-cell"><div class="tracker-macro-val">${Math.round(totals.fat)}g</div><div class="tracker-macro-label">Fat</div></div>
+      <div class="tracker-macro-cell"><div class="tracker-macro-val">${totals.iron.toFixed(1)}mg</div><div class="tracker-macro-label">Iron</div></div>
+      <div class="tracker-macro-cell"><div class="tracker-macro-val">${totals.fibre.toFixed(1)}g</div><div class="tracker-macro-label">Fibre</div></div>
+    </div>
+    <div class="tracker-iron-row">
+      <div class="tracker-iron-label">🔴 Iron RDI</div>
+      <div class="tracker-iron-bar"><div class="tracker-iron-fill" style="width:${ironPct}%"></div></div>
+      <div class="tracker-iron-pct">${ironPct}%</div>
+    </div>
+  `;
+  container.appendChild(summary);
+
+  // Log button
+  const logBtn = document.createElement('button');
+  logBtn.className = 'tracker-log-btn';
+  logBtn.innerHTML = '＋ Log a meal or food';
+  logBtn.onclick = openLogModal;
+  container.appendChild(logBtn);
+
+  // Entries
+  if (entries.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'tracker-empty';
+    empty.innerHTML = `<div class="tracker-empty-icon">🍽️</div>Nothing logged yet today.<br>Tap the button above to add a meal.`;
+    container.appendChild(empty);
+  } else {
+    const entriesEl = document.createElement('div');
+    entriesEl.className = 'tracker-entries';
+    entries.forEach(entry => {
+      const row = document.createElement('div');
+      row.className = 'tracker-entry';
+      row.id = 'tentry-' + entry.id;
+      row.innerHTML = `
+        <div class="tracker-entry-icon">${entry.icon || '🍽️'}</div>
+        <div class="tracker-entry-info">
+          <div class="tracker-entry-name">${entry.name}</div>
+          <div class="tracker-entry-macros">${Math.round(entry.cal)} cal · ${Math.round(entry.protein)}g protein · ${Math.round(entry.carbs)}g carbs · ${Math.round(entry.fat)}g fat${entry.iron ? ' · ' + entry.iron.toFixed(1) + 'mg iron' : ''}</div>
+          <div class="tracker-entry-time">${entry.time} · ${entry.source}</div>
+        </div>
+        <button class="tracker-entry-remove" onclick="removeTrackerEntry('${trackerDate}', ${entry.id})" title="Remove">✕</button>
+      `;
+      entriesEl.appendChild(row);
+    });
+    container.appendChild(entriesEl);
+  }
+
+  // History section (last 6 days with entries)
+  const historyKeys = Object.keys(trackerLog)
+    .filter(k => k !== trackerDate && trackerLog[k].length > 0)
+    .sort().reverse().slice(0, 6);
+
+  if (historyKeys.length > 0) {
+    const histTitle = document.createElement('div');
+    histTitle.className = 'section-title';
+    histTitle.style.marginTop = '24px';
+    histTitle.textContent = 'History';
+    container.appendChild(histTitle);
+
+    historyKeys.forEach(key => {
+      const t = getDayTotals(key);
+      const histDay = document.createElement('div');
+      histDay.className = 'history-day';
+      histDay.innerHTML = `
+        <div class="history-day-header" style="cursor:pointer" onclick="changeTrackerDate('${key}')">${friendlyDate(key)} · ${Math.round(t.cal)} cal · ${Math.round(t.protein)}g protein →</div>
+      `;
+      container.appendChild(histDay);
+    });
+  }
+}
+
+function changeTrackerDate(key) {
+  trackerDate = key;
+  renderContent();
+}
+
+function removeTrackerEntry(dateKey, id) {
+  trackerLog[dateKey] = (trackerLog[dateKey] || []).filter(e => e.id !== id);
+  saveTrackerLog();
+  renderContent();
+}
+
+function addTrackerEntry(entry) {
+  if (!trackerLog[trackerDate]) trackerLog[trackerDate] = [];
+  trackerLog[trackerDate].push({
+    id: Date.now(),
+    time: new Date().toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' }),
+    ...entry
+  });
+  saveTrackerLog();
+  closeLogModal();
+  renderContent();
+}
+
+// ─── LOG MODAL ────────────────────────────────────────────────────────────────
+function openLogModal() {
+  logOption = null;
+  logImageBase64 = null;
+  logImageMime = null;
+  document.getElementById('logModal').classList.add('show');
+  document.getElementById('logInputArea').innerHTML = '';
+  document.querySelectorAll('.log-option-btn').forEach(b => b.classList.remove('selected'));
+}
+
+function closeLogModal() {
+  document.getElementById('logModal').classList.remove('show');
+}
+
+function closeLogModalOutside(e) {
+  if (e.target === document.getElementById('logModal')) closeLogModal();
+}
+
+function selectLogOption(opt) {
+  logOption = opt;
+  document.querySelectorAll('.log-option-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('logOpt' + opt.charAt(0).toUpperCase() + opt.slice(1)).classList.add('selected');
+  const area = document.getElementById('logInputArea');
+  area.innerHTML = '';
+
+  if (opt === 'manual') renderManualLogForm(area);
+  else if (opt === 'plan') renderPlanLogForm(area);
+  else if (opt === 'photo') renderPhotoLogForm(area, 'photo');
+  else if (opt === 'label') renderPhotoLogForm(area, 'label');
+}
+
+function renderManualLogForm(area) {
+  area.innerHTML = `
+    <input class="log-field" id="logName" placeholder="Meal name (e.g. Scrambled eggs on toast)" type="text">
+    <div class="log-macro-grid">
+      <div class="log-macro-field"><label>Calories</label><input class="log-field" id="logCal" type="number" placeholder="0" min="0"></div>
+      <div class="log-macro-field"><label>Protein (g)</label><input class="log-field" id="logProtein" type="number" placeholder="0" min="0"></div>
+      <div class="log-macro-field"><label>Carbs (g)</label><input class="log-field" id="logCarbs" type="number" placeholder="0" min="0"></div>
+      <div class="log-macro-field"><label>Fat (g)</label><input class="log-field" id="logFat" type="number" placeholder="0" min="0"></div>
+      <div class="log-macro-field"><label>Iron (mg)</label><input class="log-field" id="logIron" type="number" placeholder="0" step="0.1" min="0"></div>
+      <div class="log-macro-field"><label>Fibre (g)</label><input class="log-field" id="logFibre" type="number" placeholder="0" min="0"></div>
+    </div>
+    <button class="log-submit-btn" onclick="submitManualLog()">➕ Add to log</button>
+  `;
+}
+
+function submitManualLog() {
+  const name = document.getElementById('logName')?.value?.trim() || 'Meal';
+  const cal = parseFloat(document.getElementById('logCal')?.value) || 0;
+  const protein = parseFloat(document.getElementById('logProtein')?.value) || 0;
+  const carbs = parseFloat(document.getElementById('logCarbs')?.value) || 0;
+  const fat = parseFloat(document.getElementById('logFat')?.value) || 0;
+  const iron = parseFloat(document.getElementById('logIron')?.value) || 0;
+  const fibre = parseFloat(document.getElementById('logFibre')?.value) || 0;
+  addTrackerEntry({ name, cal, protein, carbs, fat, iron, fibre, icon: '✏️', source: 'Manual entry' });
+}
+
+function renderPlanLogForm(area) {
+  const dayMeals = meals[days[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1]];
+  const opts = dayMeals ? [
+    { key: 'lunch', label: dayMeals.lunch.title, icon: '🥗' },
+    { key: 'dinner', label: dayMeals.dinner.title, icon: '🍽️' }
+  ] : [];
+
+  area.innerHTML = `<div style="font-size:13px;color:var(--mid);margin-bottom:12px">Select a meal from today's plan:</div>`;
+  if (opts.length === 0) {
+    area.innerHTML += `<div class="log-analysing">No meal plan meals found for today.</div>`;
+    return;
+  }
+  opts.forEach(opt => {
+    const dayName = days[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
+    const nutKey = dayName + ':' + opt.key;
+    const nut = nutrition[nutKey];
+    const btn = document.createElement('div');
+    btn.className = 'log-option-btn';
+    btn.style.marginBottom = '8px';
+    btn.style.gridColumn = 'span 2';
+    btn.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;text-align:left">
+        <span style="font-size:22px">${opt.icon}</span>
+        <div>
+          <div class="log-option-label">${opt.label}</div>
+          ${nut ? `<div class="log-option-sub">${nut.cal} cal · ${nut.protein}g protein · ${nut.iron}mg iron</div>` : '<div class="log-option-sub">Nutrition data available</div>'}
+        </div>
+      </div>
+    `;
+    btn.onclick = () => {
+      if (nut) {
+        addTrackerEntry({ name: opt.label, cal: nut.cal, protein: nut.protein, carbs: nut.carbs, fat: nut.fat, iron: nut.iron, fibre: nut.fibre, icon: opt.icon, source: "Today's meal plan" });
+      }
+    };
+    area.appendChild(btn);
+  });
+}
+
+function renderPhotoLogForm(area, mode) {
+  const isPhoto = mode === 'photo';
+  area.innerHTML = `
+    <div class="scan-drop-zone" id="logDropZone" style="margin-bottom:12px">
+      <input type="file" id="logFileInput" accept="image/*" capture="environment">
+      <div class="scan-drop-icon">${isPhoto ? '📸' : '🏷️'}</div>
+      <div class="scan-drop-title">${isPhoto ? 'Photo of your meal' : 'Photo of nutrition label'}</div>
+      <div class="scan-drop-sub">${isPhoto ? 'Gemini will estimate the macros' : 'Gemini will read the exact values'}</div>
+    </div>
+    <img class="log-scan-preview" id="logScanPreview">
+    <div id="logAnalyseArea">
+      <button class="log-submit-btn" id="logAnalyseBtn" disabled onclick="runMacroScan('${mode}')">
+        <span class="scan-spinner" id="logSpinner"></span>
+        <span id="logBtnText">🔍 Analyse ${isPhoto ? 'Meal' : 'Label'}</span>
+      </button>
+    </div>
+  `;
+  document.getElementById('logFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      logImageBase64 = ev.target.result.split(',')[1];
+      logImageMime = file.type;
+      const preview = document.getElementById('logScanPreview');
+      if (preview) { preview.src = ev.target.result; preview.style.display = 'block'; }
+      const btn = document.getElementById('logAnalyseBtn');
+      if (btn) btn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function runMacroScan(mode) {
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    alert('Set up your Gemini API key in the Scan tab first.');
+    return;
+  }
+  if (!logImageBase64) return;
+
+  const btn = document.getElementById('logAnalyseBtn');
+  const spinner = document.getElementById('logSpinner');
+  const btnText = document.getElementById('logBtnText');
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  btnText.textContent = 'Analysing…';
+
+  const prompt = mode === 'photo'
+    ? `Look at this food/meal photo and estimate the nutritional content for the total visible portion.
+Respond ONLY with valid JSON, no other text:
+{"name":"Meal name","cal":0,"protein":0,"carbs":0,"fat":0,"iron":0,"fibre":0,"note":"brief note about confidence"}
+All values should be numbers. Iron in mg, all others in grams except calories.`
+    : `Read this nutrition label/panel image and extract the nutritional values per serve.
+Respond ONLY with valid JSON, no other text:
+{"name":"Product name","cal":0,"protein":0,"carbs":0,"fat":0,"iron":0,"fibre":0,"note":"per serve or per 100g"}
+All values should be numbers. Iron in mg, all others in grams except calories.`;
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [
+            { inline_data: { mime_type: logImageMime, data: logImageBase64 } },
+            { text: prompt }
+          ]}],
+          generationConfig: { temperature: 0.1, maxOutputTokens: 512 }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || `API error ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleaned = rawText.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+
+    // Show confirmation form with parsed values pre-filled
+    const area = document.getElementById('logAnalyseArea');
+    area.innerHTML = `
+      <div style="background:#EEF5EC;border-radius:10px;padding:10px 14px;font-size:12px;color:var(--forest);margin-bottom:12px">
+        ✓ Analysis complete${parsed.note ? ' — ' + parsed.note : ''}. Review and adjust if needed.
+      </div>
+      <input class="log-field" id="logName" value="${parsed.name || 'Scanned Meal'}" type="text">
+      <div class="log-macro-grid">
+        <div class="log-macro-field"><label>Calories</label><input class="log-field" id="logCal" type="number" value="${Math.round(parsed.cal||0)}" min="0"></div>
+        <div class="log-macro-field"><label>Protein (g)</label><input class="log-field" id="logProtein" type="number" value="${Math.round(parsed.protein||0)}" min="0"></div>
+        <div class="log-macro-field"><label>Carbs (g)</label><input class="log-field" id="logCarbs" type="number" value="${Math.round(parsed.carbs||0)}" min="0"></div>
+        <div class="log-macro-field"><label>Fat (g)</label><input class="log-field" id="logFat" type="number" value="${Math.round(parsed.fat||0)}" min="0"></div>
+        <div class="log-macro-field"><label>Iron (mg)</label><input class="log-field" id="logIron" type="number" value="${(parsed.iron||0).toFixed(1)}" step="0.1" min="0"></div>
+        <div class="log-macro-field"><label>Fibre (g)</label><input class="log-field" id="logFibre" type="number" value="${Math.round(parsed.fibre||0)}" min="0"></div>
+      </div>
+      <button class="log-submit-btn" onclick="submitManualLog()">➕ Add to log</button>
+    `;
+
+  } catch(err) {
+    const area = document.getElementById('logAnalyseArea');
+    area.insertAdjacentHTML('beforeend', `<div class="scan-error">⚠️ ${err.message}</div>`);
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.textContent = '🔍 Try Again';
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+buildTabs();
+renderContent();
+
+// PWA service worker registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then(reg => {
+    reg.update();
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+          window.location.reload();
+        }
+      });
+    });
+  }).catch(err => console.log('SW registration failed:', err));
+  navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
+}
+</script>
+</body>
+</html>
